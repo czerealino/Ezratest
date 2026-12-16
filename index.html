@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Creative Advertising | Booth Design, Fabrication and Displays</title>
+  <meta name="description" content="Creative Advertising: Your vision, our creation. We design and build booths and branded displays. Explore our business units, services and projects.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="images/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.className += " js";</script>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo "><img src="images/logo.png" width="545" height="256" alt="Creative Advertising: Your vision, our creation"></a>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
+      <nav aria-label="Main">
+        <ul class="menu" id="menu">
+          <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li class="has-sub">
+            <button class="drop-btn" type="button" aria-haspopup="true">Business Units &#9662;</button>
+            <ul class="submenu"><li><a href="ca.html">CA unit</a></li><li><a href="cw.html">CW unit</a></li><li><a href="cm.html">CM unit</a></li><li><a href="pters.html">PTERS unit</a></li></ul>
+          </li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="portfolio.html">Portfolio</a></li>
+          <li><a href="contact.html">Contact Us</a></li>
+          <li><a class="btn nav-cta" href="contact.html" data-inquire data-unit="Request a quote">Get a Quote</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container grid-2">
+        <div>
+          <p class="eyebrow">Creative Advertising</p>
+          <h1>Your vision, <span class="grad">our creation.</span></h1>
+          <p class="lead">We design and build booths and branded displays that get noticed. From the first sketch to the final installation.</p>
+          <div class="btn-row">
+            <a class="btn" href="contact.html" data-inquire data-unit="Request a quote">Get a Quote</a>
+            <a class="btn ghost" href="portfolio.html">See Our Work</a>
+          </div>
+        </div>
+        <div class="slider" id="hero-slider" role="group" aria-roledescription="carousel" aria-label="Featured work">
+          <div class="slides">
+            <figure class="slide"><img src="images/booth-truck.jpg" alt="Truck-shaped bread booth with LED outlines" width="1200" height="1200"><figcaption>Built and installed booths</figcaption></figure>
+            <figure class="slide"><img src="images/booth-pineapple.jpg" alt="Airport-themed pineapple booth, 3D design" width="1400" height="962" loading="lazy"><figcaption>3D booth concepts</figcaption></figure>
+            <figure class="slide"><img src="images/pineapple-counter.jpg" alt="Display counter with themed signage" width="1000" height="793" loading="lazy"><figcaption>Lighting, signage and displays</figcaption></figure>
+          </div>
+          <button class="s-btn prev" type="button" aria-label="Previous photo">&#8249;</button>
+          <button class="s-btn next" type="button" aria-label="Next photo">&#8250;</button>
+          <div class="dots" role="tablist" aria-label="Choose photo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="units">
+      <div class="container">
+        <div class="section-head"><h2>Our Business Units</h2><p>Choose a unit to learn more.</p></div>
+        <div class="grid-4">
+          <a class="tile t-cyan" href="ca.html">
+            <span class="code">CA</span>
+            <h3>CA Business Unit</h3>
+            <p>Dedicated team, clear communication and reliable delivery for our clients.</p>
+            <span class="more">Visit CA page &rarr;</span>
+          </a>
+          <a class="tile t-magenta" href="cw.html">
+            <span class="code">CW</span>
+            <h3>CW Business Unit</h3>
+            <p>Dedicated team, clear communication and reliable delivery for our clients.</p>
+            <span class="more">Visit CW page &rarr;</span>
+          </a>
+          <a class="tile t-yellow" href="cm.html">
+            <span class="code">CM</span>
+            <h3>CM Business Unit</h3>
+            <p>Dedicated team, clear communication and reliable delivery for our clients.</p>
+            <span class="more">Visit CM page &rarr;</span>
+          </a>
+          <a class="tile t-white" href="pters.html">
+            <span class="code">PTERS</span>
+            <h3>PTERS Business Unit</h3>
+            <p>Dedicated team, clear communication and reliable delivery for our clients.</p>
+            <span class="more">Visit PTERS page &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head"><h2>Services and Offerings</h2><p>Everything you need for a booth or display that stands out.</p></div>
+        <div class="grid-4">
+          <div class="tile t-cyan"><div class="icon">01</div><h3>Booth and Exhibit Design</h3><p>3D concepts you can approve before anything is built.</p></div>
+          <div class="tile t-magenta"><div class="icon">02</div><h3>Fabrication and Installation</h3><p>Custom booths, built and set up for you.</p></div>
+          <div class="tile t-yellow"><div class="icon">03</div><h3>Lighting and Signage</h3><p>Bright, eye-catching signs that stand out in a crowd.</p></div>
+          <div class="tile t-white"><div class="icon">04</div><h3>Retail and Event Displays</h3><p>Counters, shelves and displays that help products sell.</p></div>
+        </div>
+        <p style="margin-top:24px"><a class="btn ghost" href="services.html">See all services</a></p>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="container">
+        <div class="carousel">
+          <div class="section-head head-row">
+            <div><h2>Project Highlights</h2><p>A look at selected work. Slide to see more.</p></div>
+            <div class="arrows">
+              <button class="s-btn static" type="button" data-dir="-1" aria-label="Previous projects">&#8249;</button>
+              <button class="s-btn static" type="button" data-dir="1" aria-label="Next projects">&#8250;</button>
+            </div>
+          </div>
+          <div class="track" id="home-projects" tabindex="0" aria-label="Project highlights">
+            <div class="work"><div class="thumb"><img src="images/booth-pineapple.jpg" alt="Airport-Themed Pineapple Booth" loading="lazy" style="object-position:center center"></div>
+              <div class="info"><span class="tag">3D Design Concept</span><h3>Airport-Themed Pineapple Booth</h3><p>Full 3D concept of a themed booth with lit signage, a plane feature and product displays.</p></div></div>
+            <div class="work"><div class="thumb"><img src="images/pineapple-sign.jpg" alt="Pineapple Booth: Entrance Sign" loading="lazy" style="object-position:center center"></div>
+              <div class="info"><span class="tag">3D Design Concept</span><h3>Pineapple Booth: Entrance Sign</h3><p>A marquee-style lit sign and a curved entrance feature that frame the booth.</p></div></div>
+            <div class="work"><div class="thumb"><img src="images/pineapple-counter.jpg" alt="Pineapple Booth: Display Counter" loading="lazy" style="object-position:center center"></div>
+              <div class="info"><span class="tag">3D Design Concept</span><h3>Pineapple Booth: Display Counter</h3><p>Product counter with themed signage, deal boards and a travel-style directory.</p></div></div>
+            <div class="work"><div class="thumb"><img src="images/booth-truck.jpg" alt="Bread Truck Booth" loading="lazy" style="object-position:center center"></div>
+              <div class="info"><span class="tag">Completed Build</span><h3>Bread Truck Booth</h3><p>A truck-shaped booth with LED outlines, shelving and a full product display.</p></div></div>
+            <div class="work"><div class="thumb"><img src="images/truck-cab.jpg" alt="Truck Booth: Front Feature" loading="lazy" style="object-position:center 40%"></div>
+              <div class="info"><span class="tag">Completed Build</span><h3>Truck Booth: Front Feature</h3><p>Close-up of the truck front, finished with neon-style light outlines.</p></div></div>
+            <div class="work"><div class="thumb"><img src="images/truck-counter.jpg" alt="Truck Booth: Sales Counter" loading="lazy" style="object-position:center center"></div>
+              <div class="info"><span class="tag">Completed Build</span><h3>Truck Booth: Sales Counter</h3><p>Counter, shelving and a menu panel arranged for fast service.</p></div></div>
+          </div>
+        </div>
+        <p style="margin-top:24px"><a class="btn ghost" href="portfolio.html">View portfolio</a></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="cta">
+          <h2>Have a booth or display in mind?</h2>
+          <p>Tell us your idea and we will help you bring it to life.</p>
+          <div class="btn-row" style="justify-content:center">
+            <a class="btn" href="contact.html" data-inquire data-unit="Request a quote">Get a Quote</a>
+            <a class="btn ghost" href="contact.html">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-grid">
+        <div>
+          <a href="index.html" class="logo foot-logo"><img src="images/logo.png" width="545" height="256" alt="Creative Advertising: Your vision, our creation"></a>
+          <p style="margin-top:12px;max-width:320px">We design and build booths and branded displays that get noticed.</p>
+          <p style="margin-top:14px"><a href="#" data-inquire data-unit="Request a quote" class="btn" style="padding:9px 18px;font-size:.9rem">Get a quote</a></p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Services</a></li><li><a href="portfolio.html">Portfolio</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Business Units</h4>
+          <ul><li><a href="ca.html">CA unit</a></li><li><a href="cw.html">CW unit</a></li><li><a href="cm.html">CM unit</a></li><li><a href="pters.html">PTERS unit</a></li></ul>
+        </div>
+      </div>
+      <div class="copy">&copy; 2026 Creative Advertising. Your vision, our creation. Practice website.</div>
+    </div>
+  </footer>
+
+  <!-- Inquiry popup (used by every Inquire button) -->
+  <div class="overlay" id="inquiry-overlay" aria-hidden="true">
+    <div class="modal inquiry" role="dialog" aria-modal="true" aria-labelledby="inq-title">
+      <button class="close" type="button" aria-label="Close" data-close>&times;</button>
+      <h3 id="inq-title">Send us an inquiry</h3>
+      <p>Tell us what you need and we will get back to you.</p>
+      
+        <form class="inq-form" novalidate>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+          <div class="row">
+            <div class="field"><label for="pop-name">Your name *</label>
+              <input id="pop-name" name="name" type="text" autocomplete="name" maxlength="100">
+              <div class="err">Please enter your name.</div></div>
+            <div class="field"><label for="pop-email">Email *</label>
+              <input id="pop-email" name="email" type="email" autocomplete="email" maxlength="200">
+              <div class="err">Please enter a valid email.</div></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="pop-phone">Phone (optional)</label>
+              <input id="pop-phone" name="phone" type="tel" autocomplete="tel" maxlength="50"></div>
+            <div class="field"><label for="pop-unit">Inquiry about</label>
+              <select id="pop-unit" name="unit"><option>General inquiry</option><option>CA</option><option>CW</option><option>CM</option><option>PTERS</option><option>Services</option><option>Portfolio</option><option>Request a quote</option></select></div>
+          </div>
+          <div class="field"><label for="pop-msg">Message *</label>
+            <textarea id="pop-msg" name="message" maxlength="3000" placeholder="Tell us about your booth, display or event, and your target date."></textarea>
+            <div class="err">Please write a short message.</div></div>
+          <button class="btn" type="submit">Send Inquiry</button>
+          <div class="form-msg" role="status"></div>
+        </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
