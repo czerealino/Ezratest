@@ -263,3 +263,68 @@ header::after { content: ""; display: block; height: 3px; background: linear-gra
 .modal-info .points { margin: 0 0 22px; }
 .eyebrow { color: var(--yellow); }
 @media (max-width: 900px) { .logo img { height: 40px; } .hero .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Mobile-friendly improvements ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; }           /* no sideways scrolling, ever */
+.info-box dd, .info-box dt, .tile p, .work p, .prose p { overflow-wrap: anywhere; }
+input, select, textarea { font-size: 16px; } /* stops iPhone auto-zoom on focus */
+.btn, .menu a, .menu .drop-btn, .burger, .close, .s-btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+header { padding-top: env(safe-area-inset-top); }
+footer { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+
+/* Touch screens: no "stuck" hover effects, hover-only extras always visible */
+@media (hover: none) {
+  .tile:hover, .work:hover, .card:hover, a.tile:hover, .btn:hover { transform: none; box-shadow: none; }
+  .work:hover .thumb img, .photo:hover img, .card:hover .card-img img { transform: none; }
+  .work .thumb::after { display: none; }
+}
+
+@media (max-width: 900px) {
+  .nav { height: 62px; }
+  .menu { top: 62px; max-height: calc(100vh - 62px); max-height: calc(100dvh - 62px); overflow-y: auto; }
+  .burger { width: 46px; height: 44px; }
+  .menu a, .menu .drop-btn { padding: 13px 0; font-size: 1rem; }
+  .submenu a { padding: 12px 12px; }
+  .submenu a:hover { padding-left: 12px; }
+  /* scroll-in animation: only slide up on phones (side slides caused the sideways scroll) */
+  .js .reveal.from-left, .js .reveal.from-right { transform: translateY(32px); }
+  .js .reveal.in { transform: none; }
+  section { padding: 52px 0; }
+  .hero { padding: 36px 0 48px; }
+  .page-hero { padding: 38px 0 32px; }
+  h2 { font-size: 1.65rem; }
+  .lead { font-size: 1rem; }
+  .btn-row .btn { flex: 1 1 auto; text-align: center; }
+  .head-row { flex-wrap: wrap; align-items: flex-start; }
+  .s-btn { width: 44px; height: 44px; }
+  .dots button { width: 12px; height: 12px; }
+  .dots button.on { width: 30px; }
+  .track { gap: 14px; padding-left: 0; }
+  .track > .work { flex-basis: 84%; }
+  .slide figcaption { font-size: 1rem; padding: 36px 16px 46px; }
+  .modal.inquiry { padding: 24px 20px; }
+  .modal-info { padding: 24px 20px; }
+  .modal-actions .btn { flex: 1 1 auto; text-align: center; }
+  .close { width: 44px; height: 44px; }
+  .cta { padding: 34px 18px; }
+  footer li a { display: inline-block; padding: 4px 0; }
+}
+
+@media (max-width: 520px) {
+  .container { padding: 0 16px; }
+  h1 { font-size: 2rem; }
+  .page-hero h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.5rem; }
+  .logo img { height: 36px; }
+  .grid-3 { max-width: none; }
+  .grid-2 { gap: 26px; }
+  .overlay { padding: 12px; }
+  .btn { padding: 13px 22px; }
+  .btn-row { flex-direction: column; }
+  .btn-row .btn { width: 100%; }
+  .tile { padding: 20px; }
+  .info-box { padding: 20px; }
+}
+@media (max-width: 900px) { .burger { margin-left: auto; } }
+@media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
