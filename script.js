@@ -1,5 +1,5 @@
 (function () {
-  var EMAIL = "hello@example.com"; // change this to your real email address
+  var EMAIL = "hello@example.com"; 
 
   /* ---------- Mobile menu ---------- */
   var burger = document.getElementById("burger");
