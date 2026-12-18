@@ -107,8 +107,12 @@
       card.appendChild(meta);
       card.appendChild(el("div", "inq-msg", q.message));
       var row = el("div", "btn-row");
-      var reply = el("a", "btn small", "Reply by email");
-      reply.href = "mailto:" + encodeURIComponent(q.email).replace(/%40/g, "@") + "?subject=" + encodeURIComponent("Re: your inquiry to Creative Advertising");
+      var reply = el("a", "btn small", "Reply to inquiry");
+      var replySubject = "Re: " + q.unit + " inquiry from " + q.name;
+      var replyBody = "Hi " + q.name + ",\n\n\n\n" +
+        "—\nYour original message:\n" + q.message;
+      reply.href = "mailto:" + encodeURIComponent(q.email) + "?subject=" + encodeURIComponent(replySubject) +
+        "&body=" + encodeURIComponent(replyBody);
       var del = el("button", "btn ghost small", "Delete");
       del.type = "button";
       del.addEventListener("click", function () {
