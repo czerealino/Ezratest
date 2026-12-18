@@ -56,6 +56,17 @@ h2 { font-size: 2rem; line-height: 1.2; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .photo { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
+.photo-frame { position: relative; aspect-ratio: 3 / 2; min-height: 220px; overflow: hidden; border: 2px dashed #454550; border-radius: 18px; background: var(--panel); }
+.photo-frame > img { position: absolute; inset: 0; }
+.photo-frame > img[hidden] { display: none; }
+.photo-frame-add { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); cursor: pointer; }
+.photo-frame-add:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.photo-frame-plus { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--line); color: var(--pink); font-size: 2rem; line-height: 1; }
+.photo-frame-label { font-size: .9rem; font-weight: 600; }
+.photo-frame.has-image { border-style: solid; }
+.photo-frame.has-image .photo-frame-add { inset: auto 12px 12px auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.78); }
+.photo-frame.has-image .photo-frame-plus { width: 36px; height: 36px; color: #fff; border-color: transparent; font-size: 1.6rem; }
+.photo-frame.has-image .photo-frame-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ratio-45 { aspect-ratio: 4 / 5; }
 .ratio-32 { aspect-ratio: 3 / 2; }
 
