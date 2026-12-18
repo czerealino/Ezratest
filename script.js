@@ -1,5 +1,4 @@
 (function () {
-  var EMAIL = "hello@example.com"; 
 
   /* ---------- CA photo frame ---------- */
   document.querySelectorAll(".photo-frame[data-photo-unit]").forEach(function (frame) {
@@ -134,15 +133,6 @@
         done.classList.toggle("error", !good);
         done.classList.add("show");
       }
-      function viaEmail() {
-        var subject = "Inquiry (" + payload.unit + ") from " + payload.name;
-        var body = "Name: " + payload.name + "\n" + "Email: " + payload.email + "\n" +
-                   "Phone: " + (payload.phone || "-") + "\n" + "Topic: " + payload.unit + "\n\n" + payload.message;
-        window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) +
-                               "&body=" + encodeURIComponent(body);
-        finish("Opening your email app so you can send your message.", true);
-      }
-
       fetch("/api/inquiry", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       }).then(function (r) {
@@ -151,8 +141,11 @@
         if (res.status === 200 && res.body.ok) { form.reset(); finish("Thank you! We received your inquiry and will reply soon.", true); }
         else if (res.status === 429) finish("Too many messages from your network. Please try again later.", false);
         else if (res.status === 400) finish(res.body.error || "Please check your details and try again.", false);
-        else viaEmail();
-      }).catch(viaEmail);
+        else if (res.status === 503) finish(res.body.error || "Inquiry saving is unavailable. Please try again later.", false);
+        else finish("We couldn't save your inquiry. Please try again later or contact us directly.", false);
+      }).catch(function () {
+        finish("We couldn't reach the inquiry service, so your message was not saved. Please try again later or contact us directly.", false);
+      });
     });
     form.addEventListener("input", function (e) {
       var w = e.target.closest(".field");
