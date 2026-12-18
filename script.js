@@ -1,6 +1,38 @@
 (function () {
   var EMAIL = "hello@example.com"; 
 
+  /* ---------- CA photo frame ---------- */
+  var caFrame = document.getElementById("ca-photo-frame");
+  if (caFrame) {
+    var caInput = document.getElementById("ca-photo-input");
+    var caPreview = document.getElementById("ca-photo-preview");
+    var caPhotoKey = "ezra-ca-photo";
+    function showCaPhoto(src) {
+      caPreview.src = src;
+      caPreview.hidden = false;
+      caFrame.classList.add("has-image");
+    }
+    try {
+      var savedCaPhoto = localStorage.getItem(caPhotoKey);
+      if (savedCaPhoto) showCaPhoto(savedCaPhoto);
+    } catch (e) { /* Photo selection still works for this page view. */ }
+    caInput.addEventListener("change", function () {
+      var file = caInput.files && caInput.files[0];
+      if (!file) return;
+      if (!file.type.match(/^image\//)) { caInput.value = ""; return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          localStorage.setItem(caPhotoKey, reader.result);
+          showCaPhoto(reader.result);
+        } catch (e) {
+          alert("This photo is too large to save in this browser. Please choose a smaller photo.");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   /* ---------- Mobile menu ---------- */
   var burger = document.getElementById("burger");
   var menu = document.getElementById("menu");
