@@ -138,7 +138,12 @@
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
       }).then(function (res) {
-        if (res.status === 200 && res.body.ok) { form.reset(); finish("Thank you! We received your inquiry and will reply soon.", true); }
+        if (res.status === 200 && res.body.ok) {
+          form.reset();
+          finish(res.body.emailSent === false
+            ? "Your inquiry was saved, but the email notification could not be sent."
+            : "Thank you! We received your inquiry and will reply soon.", true);
+        }
         else if (res.status === 429) finish("Too many messages from your network. Please try again later.", false);
         else if (res.status === 400) finish(res.body.error || "Please check your details and try again.", false);
         else if (res.status === 503) finish(res.body.error || "Inquiry saving is unavailable. Please try again later.", false);
