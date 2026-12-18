@@ -33,9 +33,28 @@ module.exports = async (req, res) => {
     if (action === "login") return u.send(res, 200, { ok: true });
 
     if (action === "inquiries") {
-      const rows = await db.cmd(["LRANGE", "ezra:inquiries", 0, 499]);
-      const items = rows.map(function (r) { try { return JSON.parse(r); } catch (e) { return null; } }).filter(Boolean);
+      const rows = await db.cmd(["LRANGE", "ezra:inquiries", 0, 999]);
+      const items = rows.map(function (r) {
+        try {
+          const item = JSON.parse(r);
+          if (!item.status) item.status = "New";
+          return item;
+        } catch (e) { return null; }
+      }).filter(Boolean);
       return u.send(res, 200, { items });
+    }
+
+    if (action === "update_inquiry_status") {
+      const id = u.text(b.id, 80);
+      const status = u.text(b.status, 20);
+      if (!["New", "Replied", "Done"].includes(status)) return u.send(res, 400, { error: "Invalid inquiry status." });
+      const script = "local rows = redis.call('LRANGE', KEYS[1], 0, 999) " +
+        "for i, raw in ipairs(rows) do local ok, item = pcall(cjson.decode, raw) " +
+        "if ok and item.id == ARGV[1] then item.status = ARGV[2] " +
+        "redis.call('LSET', KEYS[1], i - 1, cjson.encode(item)); return 1 end end return 0";
+      const updated = await db.cmd(["EVAL", script, 1, "ezra:inquiries", id, status]);
+      if (!updated) return u.send(res, 404, { error: "Inquiry not found." });
+      return u.send(res, 200, { ok: true, status });
     }
 
     if (action === "delete_inquiry") {
