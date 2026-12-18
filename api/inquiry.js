@@ -67,7 +67,7 @@ module.exports = async (req, res) => {
     if (n === 1) await db.cmd(["EXPIRE", key, 3600]);
     if (n > 5) return u.send(res, 429, { error: "Too many messages. Please try again later." });
 
-    const record = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), name, email, phone, unit, message };
+    const record = { id: crypto.randomUUID(), createdAt: new Date().toISOString(), name, email, phone, unit, message, status: "New" };
     await db.cmd(["LPUSH", "ezra:inquiries", JSON.stringify(record)]);
     await db.cmd(["LTRIM", "ezra:inquiries", 0, 999]);
     const emailSent = await sendNotification(record);

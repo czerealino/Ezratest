@@ -79,26 +79,51 @@
   });
 
   /* ---------- Inquiries ---------- */
+  var inquiries = [];
+  var UNIT_NAMES = { CA: "CA Business Unit", CW: "CW Business Unit", CM: "CM Business Unit", PTERS: "PTERS Business Unit" };
+
   function loadInquiries() {
     setStatus($("inq-status"), "Loading...");
     api({ action: "inquiries" }).then(function (res) {
       if (res.status !== 200) { setStatus($("inq-status"), res.body.error || "Could not load.", "bad"); return; }
       setStatus($("inq-status"), "");
-      renderInquiries(res.body.items || []);
+      inquiries = (res.body.items || []).map(function (q) { if (!q.status) q.status = "New"; return q; });
+      renderInquiries();
     }).catch(function () { setStatus($("inq-status"), "Could not reach the server.", "bad"); });
   }
-  function renderInquiries(items) {
-    $("count").textContent = items.length;
+  function saveInquiryStatus(q, status) {
+    return api({ action: "update_inquiry_status", id: q.id, status: status }).then(function (res) {
+      if (res.status !== 200) throw new Error(res.body.error || "Could not update status.");
+      q.status = status;
+      renderInquiries();
+    });
+  }
+  function renderInquiries() {
+    $("count").textContent = inquiries.length;
     var box = $("inq-list");
     box.innerHTML = "";
-    if (!items.length) { box.appendChild(el("div", "empty", "No inquiries yet. New messages from your website forms will appear here.")); return; }
+    var term = $("inq-search").value.trim().toLowerCase();
+    var filter = $("inq-filter").value;
+    var items = inquiries.filter(function (q) {
+      var matchesStatus = filter === "All" || (q.status || "New") === filter;
+      var searchable = [q.name, q.email, q.phone, q.message].join(" ").toLowerCase();
+      return matchesStatus && (!term || searchable.indexOf(term) >= 0);
+    });
+    if (!items.length) {
+      box.appendChild(el("div", "empty", inquiries.length
+        ? "No inquiries match your search and status filter."
+        : "No inquiries yet. New messages from your website forms will appear here."));
+      return;
+    }
     items.forEach(function (q) {
       var card = el("div", "inq");
       var top = el("div", "inq-top");
       var who = el("div");
       var name = el("strong", null, q.name);
       who.appendChild(name);
-      who.appendChild(el("span", "chip", q.unit));
+      who.appendChild(el("span", "chip", UNIT_NAMES[q.unit] || q.unit));
+      var status = q.status || "New";
+      who.appendChild(el("span", "status-badge status-" + status.toLowerCase(), status));
       top.appendChild(who);
       top.appendChild(el("div", "inq-meta", new Date(q.createdAt).toLocaleString()));
       card.appendChild(top);
@@ -107,23 +132,71 @@
       card.appendChild(meta);
       card.appendChild(el("div", "inq-msg", q.message));
       var row = el("div", "btn-row");
-      var reply = el("a", "btn small", "Reply to inquiry");
-      var replySubject = "Re: " + q.unit + " inquiry from " + q.name;
-      var replyBody = "Hi " + q.name + ",\n\n\n\n" +
-        "—\nYour original message:\n" + q.message;
-      reply.href = "mailto:" + encodeURIComponent(q.email) + "?subject=" + encodeURIComponent(replySubject) +
-        "&body=" + encodeURIComponent(replyBody);
+      var reply = el("a", "btn small", "Reply in Gmail");
+      var replySubject = "Re: " + (UNIT_NAMES[q.unit] || q.unit) + " inquiry from " + q.name;
+      var replyBody = "Hi " + q.name + ",\n\n\n\n" + "—\nYour original message:\n" + q.message;
+      reply.href = "https://mail.google.com/mail/?view=cm&to=" + encodeURIComponent(q.email) +
+        "&su=" + encodeURIComponent(replySubject) + "&body=" + encodeURIComponent(replyBody);
+      reply.target = "_blank";
+      reply.rel = "noopener noreferrer";
+      reply.addEventListener("click", function () {
+        if (q.status === "Replied") return;
+        saveInquiryStatus(q, "Replied").catch(function (error) {
+          setStatus($("inq-status"), error.message || "Could not save reply status.", "bad");
+        });
+      });
+      var stateWrap = el("label", "inq-state");
+      stateWrap.appendChild(el("span", "inq-meta", "Status"));
+      var stateSelect = el("select");
+      ["New", "Replied", "Done"].forEach(function (value) {
+        var option = el("option", null, value); option.value = value; stateSelect.appendChild(option);
+      });
+      stateSelect.value = status;
+      stateSelect.setAttribute("aria-label", "Inquiry status for " + q.name);
+      stateSelect.addEventListener("change", function () {
+        stateSelect.disabled = true;
+        saveInquiryStatus(q, stateSelect.value).then(function () {
+          setStatus($("inq-status"), "Status saved.", "ok");
+        }).catch(function (error) {
+          stateSelect.value = q.status || "New";
+          setStatus($("inq-status"), error.message || "Could not save status.", "bad");
+          stateSelect.disabled = false;
+        });
+      });
+      stateWrap.appendChild(stateSelect);
       var del = el("button", "btn ghost small", "Delete");
       del.type = "button";
       del.addEventListener("click", function () {
-        if (!confirm("Delete this inquiry?")) return;
-        api({ action: "delete_inquiry", id: q.id }).then(loadInquiries);
+        if (!confirm("Delete this inquiry? This cannot be undone.")) return;
+        api({ action: "delete_inquiry", id: q.id }).then(function (res) {
+          if (res.status === 200) loadInquiries();
+          else setStatus($("inq-status"), res.body.error || "Could not delete inquiry.", "bad");
+        }).catch(function () { setStatus($("inq-status"), "Could not delete inquiry.", "bad"); });
       });
-      row.appendChild(reply); row.appendChild(del);
+      row.appendChild(reply); row.appendChild(stateWrap); row.appendChild(del);
       card.appendChild(row);
       box.appendChild(card);
     });
   }
+  $("inq-search").addEventListener("input", renderInquiries);
+  $("inq-filter").addEventListener("change", renderInquiries);
+  $("export-csv").addEventListener("click", function () {
+    function csv(value) {
+      var text = String(value == null ? "" : value);
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+    var rows = [["date", "name", "email", "phone", "unit", "message", "status"]];
+    inquiries.forEach(function (q) {
+      rows.push([q.createdAt || "", q.name, q.email, q.phone, q.unit, q.message, q.status || "New"]);
+    });
+    var blob = new Blob(["\uFEFF" + rows.map(function (row) { return row.map(csv).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url; link.download = "inquiries.csv"; link.hidden = true;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
   $("refresh").addEventListener("click", loadInquiries);
 
   /* ---------- Products / projects editors ---------- */
