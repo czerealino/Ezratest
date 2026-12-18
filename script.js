@@ -7,12 +7,25 @@
     var preview = frame.querySelector("img");
     var unit = frame.getAttribute("data-photo-unit");
     var storageKey = "ezra-" + unit + "-photo";
+    var removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "photo-frame-remove";
+    removeButton.textContent = "Remove photo";
+    removeButton.setAttribute("aria-label", "Remove " + unit.toUpperCase() + " photo");
+    frame.appendChild(removeButton);
     function showPhoto(src) {
       preview.src = src;
       preview.hidden = false;
       frame.classList.add("has-image");
     }
     frame.querySelector(".photo-frame-add").addEventListener("click", function () { input.click(); });
+    removeButton.addEventListener("click", function () {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+      frame.classList.remove("has-image");
+      input.value = "";
+      try { localStorage.removeItem(storageKey); } catch (e) { /* Frame is cleared for this page view. */ }
+    });
     try {
       var savedPhoto = localStorage.getItem(storageKey);
       if (savedPhoto) showPhoto(savedPhoto);

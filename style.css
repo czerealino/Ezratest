@@ -67,6 +67,9 @@ h2 { font-size: 2rem; line-height: 1.2; }
 .photo-frame.has-image .photo-frame-add { inset: auto 12px 12px auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.78); }
 .photo-frame.has-image .photo-frame-plus { width: 36px; height: 36px; color: #fff; border-color: transparent; font-size: 1.6rem; }
 .photo-frame.has-image .photo-frame-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.photo-frame-remove { display: none; position: absolute; top: 12px; left: 12px; padding: 7px 11px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; background: rgba(0,0,0,.78); color: #fff; font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; }
+.photo-frame-remove:hover { background: var(--pink); border-color: var(--pink); }
+.photo-frame.has-image .photo-frame-remove { display: block; }
 .ratio-45 { aspect-ratio: 4 / 5; }
 .ratio-32 { aspect-ratio: 3 / 2; }
 
