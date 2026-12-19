@@ -11,7 +11,7 @@
     ["images/pineapple-counter.jpg", "Pineapple booth: counter"],
     ["images/booth-pineapple-views.jpg", "Pineapple booth: other angles"]
   ];
-  var state = { services: null, projects: null, unitphotos: null };
+  var state = { services: null, projects: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, txt) {
@@ -73,9 +73,9 @@
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-tab");
       document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
-      ["inquiries", "unitphotos", "services", "projects"].forEach(function (n) { $("panel-" + n).hidden = n !== t; });
-      if (t === "unitphotos" && !loaded[t]) loadUnitPhotos();
-      else if (t !== "inquiries" && t !== "unitphotos" && !loaded[t]) loadContent(t);
+      ["inquiries", "photos", "services", "projects"].forEach(function (n) { $("panel-" + n).hidden = n !== t; });
+      if (t === "photos" && !loaded[t]) loadPhotos();
+      else if (t !== "inquiries" && t !== "photos" && !loaded[t]) loadContent(t);
     });
   });
 
@@ -83,29 +83,53 @@
   var inquiries = [];
   var UNIT_NAMES = { CA: "CA Business Unit", CW: "CW Business Unit", CM: "CM Business Unit", PTERS: "PTERS Business Unit" };
 
-  function renderUnitPhotos() {
-    var box = $("unit-photo-fields"); box.innerHTML = "";
-    ["CA", "CW", "CM", "PTERS"].forEach(function (unit) {
-      var input = el("input"); input.type = "url"; input.placeholder = "https://example.com/" + unit.toLowerCase() + ".jpg";
-      input.value = state.unitphotos[unit] || "";
-      input.addEventListener("input", function () { state.unitphotos[unit] = input.value.trim(); });
-      box.appendChild(field(unit + " photo URL", input, "Use a publicly accessible HTTPS image link. Leave blank to show no photo."));
+  var photos = [];
+  function renderPhotos() {
+    var box = $("photo-grid"); box.innerHTML = "";
+    if (!photos.length) { box.appendChild(el("div", "empty", "No photos yet. Add a photo to show it on a business unit page.")); return; }
+    photos.forEach(function (photo) {
+      var card = el("article", "photo-card");
+      var img = document.createElement("img"); img.src = "/api/photos?id=" + encodeURIComponent(photo.id); img.alt = photo.name || photo.unit + " photo"; img.loading = "lazy";
+      var meta = el("div", "photo-meta"); meta.appendChild(el("strong", null, photo.unit));
+      var remove = el("button", "btn ghost small", "Remove"); remove.type = "button";
+      remove.addEventListener("click", function () {
+        if (!confirm("Remove this photo from the website? This cannot be undone.")) return;
+        remove.disabled = true;
+        api({ action: "delete_photo", id: photo.id }).then(function (res) {
+          if (res.status !== 200) { setStatus($("st-photos"), res.body.error || "Could not remove photo.", "bad"); remove.disabled = false; return; }
+          loadPhotos();
+        }).catch(function () { setStatus($("st-photos"), "Could not remove photo.", "bad"); remove.disabled = false; });
+      });
+      meta.appendChild(remove); card.appendChild(img); card.appendChild(meta); box.appendChild(card);
     });
   }
-  function loadUnitPhotos() {
-    setStatus($("st-unitphotos"), "Loading...");
-    api({ action: "get_content", type: "unitphotos" }).then(function (res) {
-      if (res.status !== 200) { setStatus($("st-unitphotos"), res.body.error || "Could not load.", "bad"); return; }
-      state.unitphotos = res.body.items || { CA: "", CW: "", CM: "", PTERS: "" };
-      loaded.unitphotos = true; renderUnitPhotos(); setStatus($("st-unitphotos"), "Saved photos loaded.");
-    }).catch(function () { setStatus($("st-unitphotos"), "Could not reach the server.", "bad"); });
+  function loadPhotos() {
+    setStatus($("st-photos"), "Loading...");
+    api({ action: "photos" }).then(function (res) {
+      if (res.status !== 200) { setStatus($("st-photos"), res.body.error || "Could not load photos.", "bad"); return; }
+      photos = Array.isArray(res.body.items) ? res.body.items : [];
+      loaded.photos = true; renderPhotos(); setStatus($("st-photos"), "Photos loaded.");
+    }).catch(function () { setStatus($("st-photos"), "Could not reach the server.", "bad"); });
   }
-  $("save-unitphotos").addEventListener("click", function () {
-    setStatus($("st-unitphotos"), "Saving...");
-    api({ action: "save_content", type: "unitphotos", items: state.unitphotos }).then(function (res) {
-      if (res.status !== 200) { setStatus($("st-unitphotos"), res.body.error || "Could not save.", "bad"); return; }
-      state.unitphotos = res.body.items; renderUnitPhotos(); setStatus($("st-unitphotos"), "Saved. Unit pages now show these photos.", "ok");
-    }).catch(function () { setStatus($("st-unitphotos"), "Could not reach the server.", "bad"); });
+  $("refresh-photos").addEventListener("click", loadPhotos);
+  $("photo-file").addEventListener("change", function () {
+    var input = $("photo-file"), file = input.files && input.files[0];
+    if (!file) return;
+    var accepted = { "image/jpeg": true, "image/png": true, "image/webp": true };
+    if (!accepted[file.type]) { setStatus($("st-photos"), "Choose a JPG, PNG, or WebP image.", "bad"); input.value = ""; return; }
+    if (file.size > 1024 * 1024) { setStatus($("st-photos"), "Photos must be 1 MB or smaller.", "bad"); input.value = ""; return; }
+    setStatus($("st-photos"), "Uploading...");
+    var reader = new FileReader();
+    reader.onerror = function () { setStatus($("st-photos"), "Could not read this photo.", "bad"); input.value = ""; };
+    reader.onload = function () {
+      var data = String(reader.result).split(",")[1] || "";
+      api({ action: "upload_photo", unit: $("photo-unit").value, name: file.name, mime: file.type, data: data }).then(function (res) {
+        if (res.status !== 200) { setStatus($("st-photos"), res.body.error || "Upload failed.", "bad"); return; }
+        loaded.photos = true; loadPhotos();
+      }).catch(function () { setStatus($("st-photos"), "Upload failed. Please try again.", "bad"); });
+      input.value = "";
+    };
+    reader.readAsDataURL(file);
   });
 
   function loadInquiries() {

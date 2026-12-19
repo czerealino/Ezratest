@@ -1,16 +1,20 @@
 (function () {
 
-  /* ---------- Public business unit photos ---------- */
-  fetch("/api/content?type=unitphotos", { headers: { Accept: "application/json" } })
+  /* ---------- Public, read-only business unit photos ---------- */
+  if (document.querySelector("[data-unit-gallery]")) fetch("/api/photos", { headers: { Accept: "application/json" } })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (j) {
-      if (!j || !j.items) return;
-      document.querySelectorAll("[data-unit-photo]").forEach(function (frame) {
-        var unit = frame.getAttribute("data-unit-photo").toUpperCase();
-        var src = j.items[unit];
-        if (!src) return;
-        var img = frame.querySelector("img");
-        img.src = src; img.hidden = false; frame.hidden = false; frame.classList.add("has-image");
+      if (!j || !Array.isArray(j.items)) return;
+      document.querySelectorAll("[data-unit-gallery]").forEach(function (frame) {
+        var unit = frame.getAttribute("data-unit-gallery");
+        var items = j.items.filter(function (photo) { return photo.unit === unit; });
+        if (!items.length) return;
+        var grid = document.createElement("div"); grid.className = "unit-photo-grid";
+        items.forEach(function (photo) {
+          var img = document.createElement("img"); img.src = "/api/photos?id=" + encodeURIComponent(photo.id);
+          img.alt = photo.name || unit + " Business Unit photo"; img.loading = "lazy"; grid.appendChild(img);
+        });
+        frame.appendChild(grid); frame.hidden = false;
       });
     }).catch(function () {});
 
