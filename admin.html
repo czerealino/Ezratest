@@ -48,33 +48,121 @@
     .status-done { background: rgba(76,190,121,.16); color: #8be3b0; }
     .chip { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); font-size: .8rem; margin-left: 8px; }
     .empty { color: var(--muted); padding: 30px; text-align: center; border: 1px dashed var(--line); border-radius: 14px; }
-    .photo-upload-row { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(180px, .8fr) auto; align-items: end; gap: 16px; padding: 16px; margin-bottom: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-    .photo-upload-box { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 124px; padding: 18px; border: 2px dashed color-mix(in srgb, var(--pink) 55%, var(--line)); border-radius: 12px; color: var(--text); background: rgba(255,255,255,.02); cursor: pointer; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
-    .photo-upload-box:hover, .photo-upload-box:focus-visible { border-color: var(--pink); background: rgba(255,255,255,.05); transform: translateY(-1px); }
-    .photo-upload-plus { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; color: #fff; background: var(--pink); font-size: 1.8rem; line-height: 1; box-shadow: 0 5px 18px rgba(255, 45, 119, .22); }
+    .photos-intro { margin-bottom: 16px; }
+    .photo-upload-panel { padding: 18px; margin-bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+    .photo-upload-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); align-items: stretch; gap: 20px; }
+    .photo-dropzone { display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 0; min-height: 126px; padding: 18px; border: 2px dashed #665064; border-radius: 12px; color: var(--text); background: rgba(232,49,124,.035); cursor: pointer; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .photo-dropzone:hover, .photo-dropzone.is-dragover { border-color: var(--pink); background: rgba(232,49,124,.10); box-shadow: 0 0 0 3px rgba(232,49,124,.10); }
+    .photo-dropzone.is-dragover { transform: scale(1.01); }
+    .photo-dropzone:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+    .photo-upload-plus { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; color: #fff; background: var(--pink); font-size: 1.8rem; line-height: 1; box-shadow: 0 5px 18px rgba(255,45,119,.22); }
     .photo-upload-copy { display: grid; gap: 4px; }
     .photo-upload-copy small { color: var(--muted); font-size: .8rem; }
+    .photo-settings { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; align-self: stretch; gap: 12px; }
     .photo-unit-field { min-width: 0; margin: 0; }
-    .photo-actions { display: grid; justify-items: start; gap: 8px; }
-    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
-    .photo-card { min-width: 0; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
-    .photo-card img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px; background: var(--bg); }
-    .photo-card .photo-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 9px 0; color: var(--muted); font-size: .85rem; }
+    .photo-unit-field label { margin-bottom: 6px; }
+    .photo-unit-field select, .photo-refresh { height: 48px; min-height: 48px; }
+    .photo-refresh { white-space: nowrap; padding: 8px 15px; }
+    .photo-status-line { min-height: 24px; margin: 0 4px 16px; color: var(--muted); font-size: .84rem; }
+    .photo-status-line.success { color: #8be3b0; }
+    .photo-status-line.error { color: #ff8aa8; }
+    .photo-upload-feedback { margin-top: 14px; }
+    .photo-preview-list { display: flex; gap: 10px; overflow-x: auto; padding: 2px 1px 8px; }
+    .photo-preview-item { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 9px; flex: 0 0 210px; min-width: 0; padding: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    .photo-preview-item img { width: 52px; height: 44px; object-fit: cover; border-radius: 6px; }
+    .photo-preview-info { min-width: 0; display: grid; }
+    .photo-preview-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }
+    .photo-preview-info small { color: var(--muted); font-size: .72rem; }
+    .photo-progress-wrap { display: grid; grid-template-columns: minmax(90px, 1fr) auto; align-items: center; gap: 10px; margin-top: 6px; }
+    .photo-progress { height: 7px; overflow: hidden; border-radius: 99px; background: var(--panel-2); }
+    .photo-progress-bar { width: 0; height: 100%; border-radius: inherit; background: var(--pink); transition: width .15s linear; }
+    .photo-progress-text { color: var(--muted); font-size: .78rem; }
+    .photo-upload-errors { margin-top: 8px; color: #ff9caf; font-size: .84rem; }
+    .photo-upload-errors:empty { display: none; }
+    .photo-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 0 12px; }
+    .photo-toolbar h2 { font-size: 1.2rem; }
+    .photo-filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .photo-filter-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--panel); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: color .16s, border-color .16s, background .16s; }
+    .photo-filter-chip:hover, .photo-filter-chip[aria-pressed="true"] { color: #fff; border-color: var(--pink); background: rgba(232,49,124,.14); }
+    .photo-filter-count { min-width: 20px; padding: 0 5px; border-radius: 99px; color: var(--text); background: var(--panel-2); text-align: center; font-size: .74rem; }
+    .photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .photo-card { position: relative; min-width: 0; overflow: hidden; padding: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; transition: opacity .22s ease, transform .22s ease, border-color .18s ease; }
+    .photo-card:hover { border-color: #51404d; transform: translateY(-2px); }
+    .photo-card.is-removing { opacity: 0; transform: scale(.95); }
+    .photo-preview-button { display: block; position: relative; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 9px; background: var(--bg); cursor: zoom-in; }
+    .photo-preview-button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+    .photo-card-image { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .25s ease; }
+    .photo-preview-button:hover .photo-card-image { transform: scale(1.04); }
+    .photo-unit-badge { position: absolute; top: 9px; left: 9px; padding: 4px 9px; border: 1px solid rgba(255,255,255,.2); border-radius: 99px; color: #fff; background: rgba(0,0,0,.75); font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
+    .photo-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 1px 1px; }
+    .photo-card-name { min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }
+    .photo-remove { opacity: 0; min-height: 34px; padding: 5px 10px; font-size: .78rem; transition: opacity .16s ease, border-color .16s ease, background .16s ease; }
+    .photo-card:hover .photo-remove, .photo-remove:focus-visible { opacity: 1; }
+    .btn.ghost.photo-remove:hover { color: #fff; border-color: var(--pink); background: rgba(232,49,124,.12); }
+    .photo-remove:focus-visible, .photo-refresh:focus-visible, .photo-filter-chip:focus-visible, .photo-empty .btn:focus-visible, .photo-lightbox-close:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+    .photo-unit-field select:disabled, .photo-refresh:disabled, .photo-dropzone[aria-disabled="true"] { opacity: .58; cursor: wait; }
+    .photo-preview-info .failed { color: #ff9caf; }
+    .photo-preview-info .uploaded { color: #8be3b0; }
+    .photo-empty { display: grid; justify-items: center; gap: 10px; grid-column: 1 / -1; min-height: 240px; padding: 32px 20px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); background: var(--panel); text-align: center; }
+    .photo-empty-icon { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid var(--line); border-radius: 50%; color: var(--pink); background: var(--bg); font-size: 1.6rem; }
+    .photo-empty strong { color: var(--text); font-size: 1rem; }
+    .photo-empty p { max-width: 360px; font-size: .88rem; }
+    .photo-empty .btn { margin-top: 3px; }
+    .photo-skeleton { overflow: hidden; padding: 9px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .photo-skeleton-thumb, .photo-skeleton-line { position: relative; overflow: hidden; background: var(--panel-2); }
+    .photo-skeleton-thumb { aspect-ratio: 4 / 3; border-radius: 9px; }
+    .photo-skeleton-line { width: 65%; height: 12px; margin: 12px 2px 4px; border-radius: 99px; }
+    .photo-skeleton-thumb::after, .photo-skeleton-line::after { position: absolute; inset: 0; content: ""; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); animation: photo-shimmer 1.3s infinite; }
+    @keyframes photo-shimmer { to { transform: translateX(100%); } }
+    .photo-lightbox[hidden] { display: none; }
+    .photo-lightbox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 30px; background: rgba(0,0,0,.88); backdrop-filter: blur(8px); }
+    .photo-lightbox img { display: block; max-width: min(1100px, 92vw); max-height: 84vh; width: auto; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 20px 70px rgba(0,0,0,.55); }
+    .photo-lightbox-close { position: absolute; top: 18px; right: 22px; width: 46px; height: 46px; padding: 0; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: #fff; background: rgba(20,20,24,.8); font: inherit; font-size: 1.6rem; cursor: pointer; }
+    .photo-toast { position: fixed; right: 22px; bottom: 22px; z-index: 110; max-width: min(420px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid #2c7a4d; border-radius: 10px; color: #b8f0cf; background: #12301f; box-shadow: 0 12px 36px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity .2s, transform .2s; }
+    .photo-toast.error { color: #ffd0d9; border-color: #a43a54; background: #3b1721; }
+    .photo-toast.show { opacity: 1; transform: translateY(0); }
     [hidden] { display: none !important; }
     @media (max-width: 600px) {
       .two, .inq-controls { grid-template-columns: 1fr; }
-      .photo-upload-row { grid-template-columns: 1fr 1fr; padding: 12px; gap: 12px; }
-      .photo-upload-box { grid-column: 1 / -1; min-height: 94px; }
-      .photo-actions { align-self: end; }
+      .photo-upload-row { grid-template-columns: 1fr; gap: 14px; }
+      .photo-dropzone { min-height: 104px; }
+      .photo-settings { grid-template-columns: minmax(0, 1fr) auto; }
+      .photo-refresh { min-width: 122px; }
       .admin-bar { align-items: flex-start; }
       .admin-bar .btn-row { width: 100%; }
       .admin-bar .btn-row .btn { flex: 1; text-align: center; }
-      .tabs { display: grid; grid-template-columns: repeat(4, 1fr); }
+      .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .tabs button { padding: 9px 7px; font-size: .88rem; }
       .inq-actions > .btn-row { width: 100%; }
       .inq-actions > .btn-row .btn { flex: 1; text-align: center; }
       .inq { padding: 14px; }
       .inq .btn-row .btn { flex: 1; text-align: center; }
+    }
+    @media (min-width: 601px) and (max-width: 1099px) { .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 761px) and (max-width: 1099px) { .photo-upload-row { grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); gap: 14px; } }
+    @media (max-width: 600px) {
+      .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .photo-card { padding: 7px; }
+      .photo-card-footer { align-items: flex-start; flex-direction: column; }
+      .photo-remove { width: 100%; opacity: 1; }
+      .photo-toolbar { align-items: flex-start; flex-direction: column; }
+      .photo-filter-chips { gap: 6px; }
+      .photo-filter-chip { padding: 5px 9px; font-size: .76rem; }
+      .photo-preview-item { flex-basis: 180px; }
+      .photo-lightbox { padding: 16px; }
+      .photo-toast { right: 16px; bottom: 16px; }
+    }
+    @media (hover: none) { .photo-remove { opacity: 1; } }
+    @media (max-width: 420px) {
+      .photo-grid { grid-template-columns: 1fr; }
+      .photo-upload-panel { padding: 12px; }
+      .photo-dropzone { justify-content: flex-start; padding: 14px; }
+      .photo-settings { grid-template-columns: 1fr; }
+      .photo-refresh { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .photo-dropzone, .photo-card, .photo-card-image, .photo-remove, .photo-toast, .photo-progress-bar { transition: none; }
+      .photo-skeleton-thumb::after, .photo-skeleton-line::after { animation: none; }
     }
   </style>
 </head>
@@ -122,14 +210,32 @@
       </section>
 
       <section id="panel-photos" style="padding:0" hidden>
-        <p class="inq-meta" style="margin-bottom:14px">Upload JPG, PNG, or WebP photos up to 1 MB each. Choose the business unit where each photo should appear.</p>
-        <div class="photo-upload-row">
-          <label class="photo-upload-box" for="photo-file" tabindex="0" role="button"><span class="photo-upload-plus" aria-hidden="true">+</span><span class="photo-upload-copy"><strong>Add a photo</strong><small>JPG, PNG, or WebP · max 1 MB</small></span></label>
-          <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-          <div class="field photo-unit-field"><label for="photo-unit">Show photo on</label><select id="photo-unit"><option>CA</option><option>CW</option><option>CM</option><option>PTERS</option></select></div>
-          <div class="photo-actions"><button class="btn ghost small" id="refresh-photos" type="button">Refresh photos</button><span class="status" id="st-photos" role="status"></span></div>
+        <p class="inq-meta photos-intro">Upload JPG, PNG, or WebP photos up to 1 MB each. Choose the business unit where each photo should appear.</p>
+        <div class="photo-upload-panel">
+          <div class="photo-upload-row">
+            <label class="photo-dropzone" id="photo-dropzone" for="photo-file" tabindex="0" role="button" aria-label="Add photos. Choose files or drag them here.">
+              <span class="photo-upload-plus" aria-hidden="true">+</span>
+              <span class="photo-upload-copy"><strong>Add photos</strong><small>Drop them here or browse · JPG, PNG, WebP · 1 MB each</small></span>
+            </label>
+            <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <div class="photo-settings">
+              <div class="field photo-unit-field"><label for="photo-unit">Show photo on</label><select id="photo-unit"><option>CA</option><option>CW</option><option>CM</option><option>PTERS</option></select></div>
+              <button class="btn ghost small photo-refresh" id="refresh-photos" type="button">Refresh</button>
+            </div>
+          </div>
+          <div class="photo-upload-feedback" id="photo-upload-feedback" hidden>
+            <div class="photo-preview-list" id="photo-preview-list" aria-label="Upload previews"></div>
+            <div class="photo-progress-wrap" id="photo-progress-wrap" hidden>
+              <div class="photo-progress" role="progressbar" aria-label="Photo upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="photo-progress-bar" id="photo-progress-bar"></div></div>
+              <span class="photo-progress-text" id="photo-progress-text"></span>
+            </div>
+            <ul class="photo-upload-errors" id="photo-upload-errors" role="alert"></ul>
+          </div>
         </div>
-        <div id="photo-grid" class="photo-grid"></div>
+        <div class="photo-status-line" id="st-photos" role="status" aria-live="polite"></div>
+        <div class="photo-toolbar"><h2>Photo library</h2><span id="photo-total" class="inq-meta"></span></div>
+        <div id="photo-filter-chips" class="photo-filter-chips" role="group" aria-label="Filter photos by business unit"></div>
+        <div id="photo-grid" class="photo-grid" aria-live="polite"></div>
       </section>
 
       <section id="panel-services" style="padding:0" hidden>
@@ -153,6 +259,11 @@
       </section>
     </div>
   </div>
+  <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Photo preview" hidden>
+    <button class="photo-lightbox-close" id="photo-lightbox-close" type="button" aria-label="Close photo preview">&times;</button>
+    <img id="photo-lightbox-image" alt="">
+  </div>
+  <div class="photo-toast" id="photo-toast" role="status" aria-live="polite"></div>
   <script src="defaults.js"></script>
   <script src="admin.js"></script>
 </body>
