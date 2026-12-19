@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
 
   const name = u.text(b.name, 100);
   const email = u.text(b.email, 200);
-  const phone = u.text(b.phone, 50);
+  const phone = u.text(b.phone, 12);
   const message = u.text(b.message, 3000);
   const unit = u.TOPICS.indexOf(b.unit) >= 0 ? b.unit : "General inquiry";
 
