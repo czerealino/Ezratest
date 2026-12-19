@@ -112,6 +112,9 @@
     }).catch(function () { setStatus($("st-photos"), "Could not reach the server.", "bad"); });
   }
   $("refresh-photos").addEventListener("click", loadPhotos);
+  document.querySelector(".photo-upload-box").addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); $("photo-file").click(); }
+  });
   $("photo-file").addEventListener("change", function () {
     var input = $("photo-file"), file = input.files && input.files[0];
     if (!file) return;
