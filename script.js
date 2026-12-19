@@ -1,50 +1,18 @@
 (function () {
 
-  /* ---------- CA photo frame ---------- */
-  document.querySelectorAll(".photo-frame[data-photo-unit]").forEach(function (frame) {
-    var input = frame.querySelector('input[type="file"]');
-    var preview = frame.querySelector("img");
-    var unit = frame.getAttribute("data-photo-unit");
-    var storageKey = "ezra-" + unit + "-photo";
-    var removeButton = document.createElement("button");
-    removeButton.type = "button";
-    removeButton.className = "photo-frame-remove";
-    removeButton.textContent = "Remove photo";
-    removeButton.setAttribute("aria-label", "Remove " + unit.toUpperCase() + " photo");
-    frame.appendChild(removeButton);
-    function showPhoto(src) {
-      preview.src = src;
-      preview.hidden = false;
-      frame.classList.add("has-image");
-    }
-    frame.querySelector(".photo-frame-add").addEventListener("click", function () { input.click(); });
-    removeButton.addEventListener("click", function () {
-      preview.removeAttribute("src");
-      preview.hidden = true;
-      frame.classList.remove("has-image");
-      input.value = "";
-      try { localStorage.removeItem(storageKey); } catch (e) { /* Frame is cleared for this page view. */ }
-    });
-    try {
-      var savedPhoto = localStorage.getItem(storageKey);
-      if (savedPhoto) showPhoto(savedPhoto);
-    } catch (e) { /* Photo selection still works for this page view. */ }
-    input.addEventListener("change", function () {
-      var file = input.files && input.files[0];
-      if (!file) return;
-      if (!file.type.match(/^image\//)) { input.value = ""; return; }
-      var reader = new FileReader();
-      reader.onload = function () {
-        try {
-          localStorage.setItem(storageKey, reader.result);
-          showPhoto(reader.result);
-        } catch (e) {
-          alert("This photo is too large to save in this browser. Please choose a smaller photo.");
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-  });
+  /* ---------- Public business unit photos ---------- */
+  fetch("/api/content?type=unitphotos", { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) {
+      if (!j || !j.items) return;
+      document.querySelectorAll("[data-unit-photo]").forEach(function (frame) {
+        var unit = frame.getAttribute("data-unit-photo").toUpperCase();
+        var src = j.items[unit];
+        if (!src) return;
+        var img = frame.querySelector("img");
+        img.src = src; img.hidden = false; frame.hidden = false; frame.classList.add("has-image");
+      });
+    }).catch(function () {});
 
   /* ---------- Mobile menu ---------- */
   var burger = document.getElementById("burger");

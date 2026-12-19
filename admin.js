@@ -11,7 +11,7 @@
     ["images/pineapple-counter.jpg", "Pineapple booth: counter"],
     ["images/booth-pineapple-views.jpg", "Pineapple booth: other angles"]
   ];
-  var state = { services: null, projects: null };
+  var state = { services: null, projects: null, unitphotos: null };
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, txt) {
@@ -73,14 +73,40 @@
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-tab");
       document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
-      ["inquiries", "services", "projects"].forEach(function (n) { $("panel-" + n).hidden = n !== t; });
-      if (t !== "inquiries" && !loaded[t]) loadContent(t);
+      ["inquiries", "unitphotos", "services", "projects"].forEach(function (n) { $("panel-" + n).hidden = n !== t; });
+      if (t === "unitphotos" && !loaded[t]) loadUnitPhotos();
+      else if (t !== "inquiries" && t !== "unitphotos" && !loaded[t]) loadContent(t);
     });
   });
 
   /* ---------- Inquiries ---------- */
   var inquiries = [];
   var UNIT_NAMES = { CA: "CA Business Unit", CW: "CW Business Unit", CM: "CM Business Unit", PTERS: "PTERS Business Unit" };
+
+  function renderUnitPhotos() {
+    var box = $("unit-photo-fields"); box.innerHTML = "";
+    ["CA", "CW", "CM", "PTERS"].forEach(function (unit) {
+      var input = el("input"); input.type = "url"; input.placeholder = "https://example.com/" + unit.toLowerCase() + ".jpg";
+      input.value = state.unitphotos[unit] || "";
+      input.addEventListener("input", function () { state.unitphotos[unit] = input.value.trim(); });
+      box.appendChild(field(unit + " photo URL", input, "Use a publicly accessible HTTPS image link. Leave blank to show no photo."));
+    });
+  }
+  function loadUnitPhotos() {
+    setStatus($("st-unitphotos"), "Loading...");
+    api({ action: "get_content", type: "unitphotos" }).then(function (res) {
+      if (res.status !== 200) { setStatus($("st-unitphotos"), res.body.error || "Could not load.", "bad"); return; }
+      state.unitphotos = res.body.items || { CA: "", CW: "", CM: "", PTERS: "" };
+      loaded.unitphotos = true; renderUnitPhotos(); setStatus($("st-unitphotos"), "Saved photos loaded.");
+    }).catch(function () { setStatus($("st-unitphotos"), "Could not reach the server.", "bad"); });
+  }
+  $("save-unitphotos").addEventListener("click", function () {
+    setStatus($("st-unitphotos"), "Saving...");
+    api({ action: "save_content", type: "unitphotos", items: state.unitphotos }).then(function (res) {
+      if (res.status !== 200) { setStatus($("st-unitphotos"), res.body.error || "Could not save.", "bad"); return; }
+      state.unitphotos = res.body.items; renderUnitPhotos(); setStatus($("st-unitphotos"), "Saved. Unit pages now show these photos.", "ok");
+    }).catch(function () { setStatus($("st-unitphotos"), "Could not reach the server.", "bad"); });
+  });
 
   function loadInquiries() {
     setStatus($("inq-status"), "Loading...");
