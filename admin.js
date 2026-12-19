@@ -131,6 +131,7 @@
   }
   function showFeaturePhoto(src, label, alt) {
     var image = $("photo-feature-image"); image.src = src; image.alt = alt || "Photo preview"; image.hidden = false;
+    $("photo-feature-preview").classList.add("has-preview");
     $("photo-feature-empty").hidden = true;
     var tag = $("photo-feature-tag"); tag.textContent = label || "Preview"; tag.hidden = false;
   }
@@ -139,6 +140,7 @@
     if (featured) showFeaturePhoto("/api/photos?id=" + encodeURIComponent(featured.id), featured.unit + " photo", featured.name || featured.unit + " photo");
     else {
       $("photo-feature-image").removeAttribute("src"); $("photo-feature-image").hidden = true;
+      $("photo-feature-preview").classList.remove("has-preview");
       $("photo-feature-empty").hidden = false; $("photo-feature-tag").hidden = true;
     }
   }
