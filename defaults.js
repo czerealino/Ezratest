@@ -17,7 +17,7 @@ window.EZRA_DEFAULTS = {
   {
    "id": "fabrication",
    "title": "Fabrication and Installation",
-   "blurb": "Custom booths and kiosks, built and set up for you.",
+   "blurb": "Custom booths and displays, built and set up for you.",
    "desc": "Our team builds your booth to the approved design and installs it on site, ready for opening day.",
    "image": "images/booth-truck.jpg",
    "points": [
