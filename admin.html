@@ -49,20 +49,29 @@
     .chip { display: inline-block; padding: 2px 10px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); font-size: .8rem; margin-left: 8px; }
     .empty { color: var(--muted); padding: 30px; text-align: center; border: 1px dashed var(--line); border-radius: 14px; }
     .photos-intro { margin-bottom: 16px; }
-    .photo-upload-panel { padding: 18px; margin-bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
-    .photo-upload-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); align-items: stretch; gap: 20px; }
-    .photo-dropzone { display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 0; min-height: 126px; padding: 18px; border: 2px dashed #665064; border-radius: 12px; color: var(--text); background: rgba(232,49,124,.035); cursor: pointer; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease; }
-    .photo-dropzone:hover, .photo-dropzone.is-dragover { border-color: var(--pink); background: rgba(232,49,124,.10); box-shadow: 0 0 0 3px rgba(232,49,124,.10); }
-    .photo-dropzone.is-dragover { transform: scale(1.01); }
-    .photo-dropzone:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
-    .photo-upload-plus { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; color: #fff; background: var(--pink); font-size: 1.8rem; line-height: 1; box-shadow: 0 5px 18px rgba(255,45,119,.22); }
-    .photo-upload-copy { display: grid; gap: 4px; }
-    .photo-upload-copy small { color: var(--muted); font-size: .8rem; }
-    .photo-settings { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; align-self: stretch; gap: 12px; }
+    .photo-upload-panel { padding: 24px; margin-bottom: 10px; background: #17171d; border: 1px solid #303039; border-radius: 22px; }
+    .photo-composer { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: 28px; }
+    .photo-feature-preview { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1.3; max-height: 390px; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; background: #c9eaf8; }
+    .photo-feature-preview > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .photo-feature-empty { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; background: linear-gradient(180deg, #bdeaff 0%, #e9f8ff 67%, #b7db76 100%); }
+    .photo-feature-empty svg { display: block; width: 100%; height: 100%; }
+    .photo-feature-preview-tag { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border: 1px solid rgba(255,255,255,.25); border-radius: 99px; color: #fff; background: rgba(0,0,0,.65); font-size: .75rem; font-weight: 700; }
+    .photo-config { display: grid; align-content: center; gap: 18px; min-width: 0; }
+    .photo-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, .72fr); align-items: end; gap: 14px; }
     .photo-unit-field { min-width: 0; margin: 0; }
-    .photo-unit-field label { margin-bottom: 6px; }
-    .photo-unit-field select, .photo-refresh { height: 48px; min-height: 48px; }
-    .photo-refresh { white-space: nowrap; padding: 8px 15px; }
+    .photo-unit-field label { margin-bottom: 7px; font-size: .82rem; }
+    .photo-unit-field select, .photo-refresh { height: 50px; min-height: 50px; border-radius: 99px; }
+    .photo-unit-field select { padding-left: 17px; }
+    .photo-refresh { white-space: nowrap; padding: 9px 20px; }
+    .photo-unit-hint { max-width: 460px; color: var(--muted); font-size: .88rem; }
+    .photo-dropzone { display: flex; align-items: center; justify-content: flex-start; gap: 16px; width: 100%; min-height: 112px; margin-top: 24px; padding: 20px 28px; border: 2px dashed #6a6a72; border-radius: 24px; color: var(--text); background: rgba(255,255,255,.015); cursor: pointer; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .photo-dropzone:hover, .photo-dropzone.is-dragover { border-color: var(--pink); background: rgba(232,49,124,.08); box-shadow: 0 0 0 3px rgba(232,49,124,.10); }
+    .photo-dropzone.is-dragover { transform: scale(1.005); }
+    .photo-dropzone:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+    .photo-upload-plus { display: grid; flex: 0 0 56px; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%; color: #fff; background: var(--pink); font-size: 2rem; font-weight: 700; line-height: 1; box-shadow: 0 5px 18px rgba(255,45,119,.22); }
+    .photo-upload-copy { display: grid; gap: 4px; }
+    .photo-upload-copy strong { font-size: 1.15rem; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+    .photo-upload-copy small { color: var(--muted); font-size: .8rem; }
     .photo-status-line { min-height: 24px; margin: 0 4px 16px; color: var(--muted); font-size: .84rem; }
     .photo-status-line.success { color: #8be3b0; }
     .photo-status-line.error { color: #ff8aa8; }
@@ -124,10 +133,10 @@
     [hidden] { display: none !important; }
     @media (max-width: 600px) {
       .two, .inq-controls { grid-template-columns: 1fr; }
-      .photo-upload-row { grid-template-columns: 1fr; gap: 14px; }
-      .photo-dropzone { min-height: 104px; }
-      .photo-settings { grid-template-columns: minmax(0, 1fr) auto; }
-      .photo-refresh { min-width: 122px; }
+      .photo-composer { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; }
+      .photo-settings { grid-template-columns: minmax(0, 1fr); }
+      .photo-refresh { width: 100%; }
+      .photo-dropzone { min-height: 92px; margin-top: 18px; }
       .admin-bar { align-items: flex-start; }
       .admin-bar .btn-row { width: 100%; }
       .admin-bar .btn-row .btn { flex: 1; text-align: center; }
@@ -139,7 +148,7 @@
       .inq .btn-row .btn { flex: 1; text-align: center; }
     }
     @media (min-width: 601px) and (max-width: 1099px) { .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (min-width: 761px) and (max-width: 1099px) { .photo-upload-row { grid-template-columns: minmax(0, 1.1fr) minmax(270px, .9fr); gap: 14px; } }
+    @media (min-width: 761px) and (max-width: 1099px) { .photo-composer { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } }
     @media (max-width: 600px) {
       .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .photo-card { padding: 7px; }
@@ -155,10 +164,10 @@
     @media (hover: none) { .photo-remove { opacity: 1; } }
     @media (max-width: 420px) {
       .photo-grid { grid-template-columns: 1fr; }
-      .photo-upload-panel { padding: 12px; }
+      .photo-upload-panel { padding: 14px; border-radius: 16px; }
+      .photo-composer { grid-template-columns: 1fr; gap: 16px; }
+      .photo-feature-preview { max-height: none; aspect-ratio: 1.35; }
       .photo-dropzone { justify-content: flex-start; padding: 14px; }
-      .photo-settings { grid-template-columns: 1fr; }
-      .photo-refresh { width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
       .photo-dropzone, .photo-card, .photo-card-image, .photo-remove, .photo-toast, .photo-progress-bar { transition: none; }
@@ -210,19 +219,34 @@
       </section>
 
       <section id="panel-photos" style="padding:0" hidden>
-        <p class="inq-meta photos-intro">Upload JPG, PNG, or WebP photos up to 1 MB each. Choose the business unit where each photo should appear.</p>
+        <p class="inq-meta photos-intro">Choose a business unit, then upload photos to display them on its page.</p>
         <div class="photo-upload-panel">
-          <div class="photo-upload-row">
-            <label class="photo-dropzone" id="photo-dropzone" for="photo-file" tabindex="0" role="button" aria-label="Add photos. Choose files or drag them here.">
-              <span class="photo-upload-plus" aria-hidden="true">+</span>
-              <span class="photo-upload-copy"><strong>Add photos</strong><small>Drop them here or browse · JPG, PNG, WebP · 1 MB each</small></span>
-            </label>
-            <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
-            <div class="photo-settings">
-              <div class="field photo-unit-field"><label for="photo-unit">Show photo on</label><select id="photo-unit"><option>CA</option><option>CW</option><option>CM</option><option>PTERS</option></select></div>
-              <button class="btn ghost small photo-refresh" id="refresh-photos" type="button">Refresh</button>
+          <div class="photo-composer">
+            <div class="photo-feature-preview" id="photo-feature-preview">
+              <div class="photo-feature-empty" id="photo-feature-empty" aria-hidden="true">
+                <svg viewBox="0 0 600 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <circle cx="410" cy="118" r="42" fill="#fff" opacity=".96" />
+                  <path d="M0 110c26-32 68-32 94 0-26 31-68 31-94 0Zm170 18c38-46 99-46 137 0-38 46-99 46-137 0Z" fill="#fff" opacity=".92" />
+                  <path d="M0 320c82-44 146-50 229-28 79 21 127 18 205 5 64-11 112-3 166 27v136H0Z" fill="#b4d96d" />
+                  <path d="M0 344c79 27 129 38 203 10 74-27 124-50 209-32 71 15 116 30 188-18v156H0Z" fill="#82a900" />
+                </svg>
+              </div>
+              <img id="photo-feature-image" alt="Selected photo preview" hidden>
+              <span class="photo-feature-preview-tag" id="photo-feature-tag" hidden>Preview</span>
+            </div>
+            <div class="photo-config">
+              <div class="photo-settings">
+                <div class="field photo-unit-field"><label for="photo-unit">Show photo on</label><select id="photo-unit"><option>CA</option><option>CW</option><option>CM</option><option>PTERS</option></select></div>
+                <button class="btn ghost small photo-refresh" id="refresh-photos" type="button">Refresh</button>
+              </div>
+              <p class="photo-unit-hint">Photos are shown on the matching business unit page. Select multiple images to add them together.</p>
             </div>
           </div>
+          <label class="photo-dropzone" id="photo-dropzone" for="photo-file" tabindex="0" role="button" aria-label="Add photos. Choose files or drag them here.">
+            <span class="photo-upload-plus" aria-hidden="true">+</span>
+            <span class="photo-upload-copy"><strong>Add photos</strong><small>Drop files here or browse · JPG, PNG, WebP · 1 MB each</small></span>
+          </label>
+          <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
           <div class="photo-upload-feedback" id="photo-upload-feedback" hidden>
             <div class="photo-preview-list" id="photo-preview-list" aria-label="Upload previews"></div>
             <div class="photo-progress-wrap" id="photo-progress-wrap" hidden>
