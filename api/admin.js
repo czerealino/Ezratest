@@ -8,6 +8,13 @@ function same(a, b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
+function validImage(bytes, mime) {
+  if (mime === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (mime === "image/png") return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (mime === "image/webp") return bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+  return false;
+}
+
 // Private: every request needs the ADMIN_PASSWORD in the "x-admin-password" header.
 module.exports = async (req, res) => {
   if (req.method !== "POST") return u.send(res, 405, { error: "Method not allowed" });
@@ -65,7 +72,41 @@ module.exports = async (req, res) => {
       return u.send(res, 200, { ok: true });
     }
 
-    if (!["services", "projects", "unitphotos"].includes(b.type)) return u.send(res, 400, { error: "Unknown type" });
+    if (action === "photos") {
+      const ids = await db.cmd(["LRANGE", "ezra:photos", 0, 23]);
+      const rows = await Promise.all(ids.map(function (id) { return db.cmd(["GET", "ezra:photo:" + id]); }));
+      const items = rows.map(function (raw) { try { const photo = JSON.parse(raw); return { id: photo.id, unit: photo.unit, name: photo.name }; } catch (e) { return null; } }).filter(Boolean);
+      return u.send(res, 200, { items });
+    }
+
+    if (action === "upload_photo") {
+      const unit = u.text(b.unit, 10);
+      const mime = u.text(b.mime, 30);
+      const data = String(b.data || "");
+      if (!["CA", "CW", "CM", "PTERS"].includes(unit)) return u.send(res, 400, { error: "Choose a valid business unit." });
+      if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) return u.send(res, 400, { error: "Only JPG, PNG, and WebP photos are allowed." });
+      if (!data || data.length > 1400000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return u.send(res, 400, { error: "Photo data is invalid or too large. The limit is 1 MB." });
+      const bytes = Buffer.from(data, "base64");
+      if (bytes.length > 1024 * 1024 || bytes.toString("base64") !== data || !validImage(bytes, mime)) return u.send(res, 400, { error: "The file does not match a supported image type or exceeds 1 MB." });
+      const count = Number(await db.cmd(["LLEN", "ezra:photos"])) || 0;
+      if (count >= 24) return u.send(res, 400, { error: "The photo gallery is full. Remove a photo before adding another." });
+      const id = crypto.randomUUID();
+      const name = u.text(String(b.name || "photo").replace(/[\\/]/g, " "), 100) || "photo";
+      const photo = { id, unit, name, mime, data };
+      await db.cmd(["SET", "ezra:photo:" + id, JSON.stringify(photo)]);
+      await db.cmd(["LPUSH", "ezra:photos", id]);
+      return u.send(res, 200, { ok: true, item: { id, unit, name } });
+    }
+
+    if (action === "delete_photo") {
+      const id = u.text(b.id, 40);
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return u.send(res, 400, { error: "Invalid photo." });
+      await db.cmd(["DEL", "ezra:photo:" + id]);
+      await db.cmd(["LREM", "ezra:photos", 0, id]);
+      return u.send(res, 200, { ok: true });
+    }
+
+    if (!["services", "projects"].includes(b.type)) return u.send(res, 400, { error: "Unknown type" });
     const key = "ezra:" + b.type;
 
     if (action === "get_content") {
@@ -73,16 +114,7 @@ module.exports = async (req, res) => {
       return u.send(res, 200, { items: raw ? JSON.parse(raw) : null });
     }
     if (action === "save_content") {
-      const items = b.type === "services" ? u.cleanServices(b.items) : b.type === "projects" ? u.cleanProjects(b.items) : {
-        CA: u.text(b.items && b.items.CA, 500), CW: u.text(b.items && b.items.CW, 500),
-        CM: u.text(b.items && b.items.CM, 500), PTERS: u.text(b.items && b.items.PTERS, 500),
-      };
-      if (b.type === "unitphotos") {
-        for (const unit of ["CA", "CW", "CM", "PTERS"]) {
-          const image = items[unit];
-          if (image && !/^https:\/\/[^\s"'<>\\]{1,500}$/.test(image)) return u.send(res, 400, { error: "Unit photos must use a valid HTTPS image URL." });
-        }
-      }
+      const items = b.type === "services" ? u.cleanServices(b.items) : u.cleanProjects(b.items);
       await db.cmd(["SET", key, JSON.stringify(items)]);
       return u.send(res, 200, { ok: true, items });
     }
