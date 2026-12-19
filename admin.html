@@ -86,6 +86,7 @@
       </div>
       <div class="tabs" role="tablist">
         <button type="button" data-tab="inquiries" class="on">Inquiries<span class="badge" id="count">0</span></button>
+        <button type="button" data-tab="unitphotos">Unit Photos</button>
         <button type="button" data-tab="services">Services</button>
         <button type="button" data-tab="projects">Projects</button>
       </div>
@@ -103,6 +104,15 @@
           <span class="status" id="inq-status"></span>
         </div>
         <div id="inq-list"></div>
+      </section>
+
+      <section id="panel-unitphotos" style="padding:0" hidden>
+        <p class="inq-meta" style="margin-bottom:14px">Set a photo for each business unit using an image URL. Saved photos appear on the public unit pages.</p>
+        <div id="unit-photo-fields"></div>
+        <div class="toolbar">
+          <button class="btn small" id="save-unitphotos" type="button">Save unit photos</button>
+          <span class="status" id="st-unitphotos"></span>
+        </div>
       </section>
 
       <section id="panel-services" style="padding:0" hidden>

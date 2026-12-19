@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
       return u.send(res, 200, { ok: true });
     }
 
-    if (b.type !== "services" && b.type !== "projects") return u.send(res, 400, { error: "Unknown type" });
+    if (!["services", "projects", "unitphotos"].includes(b.type)) return u.send(res, 400, { error: "Unknown type" });
     const key = "ezra:" + b.type;
 
     if (action === "get_content") {
@@ -73,7 +73,16 @@ module.exports = async (req, res) => {
       return u.send(res, 200, { items: raw ? JSON.parse(raw) : null });
     }
     if (action === "save_content") {
-      const items = b.type === "services" ? u.cleanServices(b.items) : u.cleanProjects(b.items);
+      const items = b.type === "services" ? u.cleanServices(b.items) : b.type === "projects" ? u.cleanProjects(b.items) : {
+        CA: u.text(b.items && b.items.CA, 500), CW: u.text(b.items && b.items.CW, 500),
+        CM: u.text(b.items && b.items.CM, 500), PTERS: u.text(b.items && b.items.PTERS, 500),
+      };
+      if (b.type === "unitphotos") {
+        for (const unit of ["CA", "CW", "CM", "PTERS"]) {
+          const image = items[unit];
+          if (image && !/^https:\/\/[^\s"'<>\\]{1,500}$/.test(image)) return u.send(res, 400, { error: "Unit photos must use a valid HTTPS image URL." });
+        }
+      }
       await db.cmd(["SET", key, JSON.stringify(items)]);
       return u.send(res, 200, { ok: true, items });
     }
