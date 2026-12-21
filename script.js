@@ -453,10 +453,15 @@
   }
   function workCard(p) {
     var card = make("div", "work"), th = make("div", "thumb");
-    if (p.image) {
+    var pictures = [p.image].concat(Array.isArray(p.images) ? p.images : []).filter(Boolean);
+    if (pictures.length) {
+      if (pictures.length > 1) th.classList.add("thumb-multiple");
+      th.style.setProperty("--project-photo-count", String(Math.min(pictures.length, 3)));
+      pictures.forEach(function (src, index) {
       var img = document.createElement("img");
-      img.src = p.image; img.alt = p.title; img.loading = "lazy"; img.style.objectPosition = p.pos || "center center";
+      img.src = src; img.alt = p.title + " project photo " + (index + 1); img.loading = "lazy"; img.style.objectPosition = p.pos || "center center";
       th.appendChild(img);
+      });
     } else {
       th.hidden = true;
       card.classList.add("work-no-image");

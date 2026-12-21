@@ -230,6 +230,8 @@ footer p { color: var(--muted); font-size: .95rem; }
 a.tile .more { transition: transform .2s; display: inline-block; }
 a.tile:hover .more { transform: translateX(6px); }
 .work .thumb { overflow: hidden; position: relative; }
+.work .thumb-multiple { display: grid; grid-template-columns: repeat(var(--project-photo-count, 2), minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.work .thumb-multiple img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
 .work .thumb img { transition: transform .5s ease; }
 .work:hover .thumb img { transform: scale(1.1); }
 .work .thumb::after { content: "View project"; position: absolute; left: 0; right: 0; bottom: 0; padding: 12px; text-align: center; font-weight: 700; background: linear-gradient(transparent, rgba(0,0,0,.92)); transform: translateY(100%); transition: transform .3s ease; }
