@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
   const type = req.query && req.query.type;
   if (type !== "services" && type !== "projects") return u.send(res, 400, { error: "Unknown type" });
 
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=10");
+  res.setHeader("Cache-Control", "no-store");
   if (!db.configured()) return res.status(200).json({ items: null });
   try {
     const raw = await db.cmd(["GET", "ezra:" + type]);

@@ -452,9 +452,15 @@
     return el;
   }
   function workCard(p) {
-    var card = make("div", "work"), th = make("div", "thumb"), img = document.createElement("img");
-    img.src = p.image; img.alt = p.title; img.loading = "lazy"; img.style.objectPosition = p.pos || "center center";
-    th.appendChild(img);
+    var card = make("div", "work"), th = make("div", "thumb");
+    if (p.image) {
+      var img = document.createElement("img");
+      img.src = p.image; img.alt = p.title; img.loading = "lazy"; img.style.objectPosition = p.pos || "center center";
+      th.appendChild(img);
+    } else {
+      th.hidden = true;
+      card.classList.add("work-no-image");
+    }
     var info = make("div", "info");
     info.appendChild(make("span", "tag", p.tag));
     info.appendChild(make("h3", null, p.title));

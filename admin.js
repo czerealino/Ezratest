@@ -563,14 +563,41 @@
       if (sel.value === "__custom") { url.hidden = false; item.image = url.value || "images/booth-truck.jpg"; }
       else { url.hidden = true; item.image = sel.value; }
       updatePreview();
+      if (allowUpload) updateImageButtons();
     });
-    url.addEventListener("input", function () { item.image = url.value; updatePreview(); });
+    url.addEventListener("input", function () { item.image = url.value; updatePreview(); if (allowUpload) updateImageButtons(); });
     wrap.appendChild(sel); wrap.appendChild(url);
     if (allowUpload) {
       var tools = el("div", "project-image-tools");
       var upload = el("button", "btn ghost small project-image-upload", "Upload picture"); upload.type = "button";
+      var savePicture = el("button", "btn small project-image-save", "Save picture"); savePicture.type = "button";
+      var removePicture = el("button", "btn ghost small project-image-remove", "Remove picture"); removePicture.type = "button";
       var file = el("input", "project-image-file"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.hidden = true;
       var status = el("small", "hint project-image-status", "JPG, PNG or WebP · 1 MB max. Save projects to publish the image.");
+      function updateImageButtons() {
+        savePicture.disabled = !item.image;
+        removePicture.disabled = !item.image;
+      }
+      function savePictureToProject(successMessage) {
+        if (!state.projects) return;
+        savePicture.disabled = true; removePicture.disabled = true;
+        status.textContent = "Saving picture…"; status.className = "hint project-image-status";
+        api({ action: "save_content", type: "projects", items: state.projects }).then(function (res) {
+          if (res.status !== 200) throw new Error(res.body.error || "Could not save this picture.");
+          state.projects = res.body.items;
+          status.textContent = successMessage; status.className = "hint project-image-status success";
+          renderList("projects");
+          setStatus($("st-projects"), successMessage, "ok");
+        }).catch(function (error) {
+          status.textContent = error.message || "Could not save this picture."; status.className = "hint project-image-status bad";
+        }).then(updateImageButtons);
+      }
+      savePicture.addEventListener("click", function () { savePictureToProject("Project picture saved."); });
+      removePicture.addEventListener("click", function () {
+        if (!item.image) return;
+        item.image = ""; sel.value = "__custom"; url.value = ""; url.hidden = true; updatePreview(); updateImageButtons();
+        savePictureToProject("Project picture removed.");
+      });
       upload.addEventListener("click", function () { file.click(); });
       file.addEventListener("change", function () {
         var chosen = file.files && file.files[0];
@@ -588,12 +615,14 @@
           if (res.status !== 200) throw new Error(res.body.error || "Could not upload this picture.");
           item.image = res.body.image; sel.value = "__custom"; url.value = item.image; url.hidden = false; updatePreview();
           status.textContent = "Picture uploaded. Click Save projects to publish it."; status.className = "hint project-image-status success";
+          updateImageButtons();
         }).catch(function (error) {
           status.textContent = error.message || "Could not upload this picture."; status.className = "hint project-image-status bad";
         }).then(function () { upload.disabled = false; file.value = ""; });
       });
-      tools.appendChild(upload); tools.appendChild(file); tools.appendChild(status);
+      tools.appendChild(upload); tools.appendChild(savePicture); tools.appendChild(removePicture); tools.appendChild(file); tools.appendChild(status);
       wrap.appendChild(tools); wrap.appendChild(preview); updatePreview();
+      updateImageButtons();
     }
     return wrap;
   }
@@ -664,10 +693,14 @@
   document.querySelectorAll("[data-add]").forEach(function (b) {
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-add");
-      if (!state[t]) state[t] = [];
+      if (!loaded[t] || !state[t]) {
+        setStatus($("st-" + t), "The list is still loading. Try adding again in a moment.", "bad");
+        return;
+      }
       if (state[t].length >= 24) { setStatus($("st-" + t), "Maximum 24 items.", "bad"); return; }
       state[t].push(BLANK[t]());
       renderList(t);
+      if (t === "projects") setStatus($("st-projects"), "Project added here. Click Save projects to publish it to the portfolio.");
     });
   });
   document.querySelectorAll("[data-save]").forEach(function (b) {
