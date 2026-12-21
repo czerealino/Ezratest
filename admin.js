@@ -104,6 +104,50 @@
     photos.forEach(function (photo) { if (counts[photo.unit] != null) counts[photo.unit] += 1; });
     return counts;
   }
+  function renderPhotoUnitPicker(counts) {
+    var select = $("photo-unit"), trigger = $("photo-unit-trigger"), menu = $("photo-unit-menu");
+    var selected = select.value;
+    $("photo-unit-trigger-value").textContent = selected;
+    menu.innerHTML = "";
+    ["CA", "CW", "CM", "PTERS"].forEach(function (unit) {
+      var option = el("div", "photo-unit-option"); option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", selected === unit ? "true" : "false"); option.tabIndex = -1;
+      option.appendChild(el("span", "photo-unit-option-code", unit));
+      option.appendChild(el("span", "photo-unit-option-count", String(counts[unit] || 0)));
+      option.appendChild(el("span", "photo-unit-option-check", selected === unit ? "✓" : ""));
+      option.addEventListener("click", function () {
+        if (select.value !== unit) {
+          select.value = unit;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        closePhotoUnitPicker(true);
+      });
+      menu.appendChild(option);
+    });
+    trigger.disabled = select.disabled;
+  }
+  function closePhotoUnitPicker(returnFocus) {
+    var trigger = $("photo-unit-trigger"), menu = $("photo-unit-menu");
+    menu.hidden = true; trigger.setAttribute("aria-expanded", "false");
+    if (returnFocus) trigger.focus();
+  }
+  function openPhotoUnitPicker(focusSelected) {
+    var trigger = $("photo-unit-trigger"), menu = $("photo-unit-menu");
+    if (trigger.disabled) return;
+    menu.hidden = false; trigger.setAttribute("aria-expanded", "true");
+    if (focusSelected) {
+      var option = menu.querySelector('[aria-selected="true"]');
+      if (option) option.focus();
+    }
+  }
+  function movePhotoUnitPickerFocus(direction, edge) {
+    var options = $("photo-unit-menu").querySelectorAll('[role="option"]');
+    if (!options.length) return;
+    var activeIndex = Array.prototype.indexOf.call(options, document.activeElement);
+    var nextIndex = edge === "first" ? 0 : (edge === "last" ? options.length - 1 :
+      (activeIndex < 0 ? 0 : (activeIndex + direction + options.length) % options.length));
+    options[nextIndex].focus();
+  }
   function renderPhotoFilters() {
     var box = $("photo-filter-chips"), counts = photoFilterCounts(); box.innerHTML = "";
     box.hidden = photos.length === 0;
@@ -119,6 +163,7 @@
       });
       box.appendChild(button);
     });
+    renderPhotoUnitPicker(counts);
     $("photo-total").textContent = photos.length + (photos.length === 1 ? " photo" : " photos");
   }
   function showPhotoSkeletons() {
@@ -200,7 +245,40 @@
     }).catch(function () { photos = []; renderPhotos(); showPhotoStatus("Could not reach the server.", "error"); });
   }
   $("refresh-photos").addEventListener("click", loadPhotos);
-  $("photo-unit").addEventListener("change", showStoredFeaturePhoto);
+  $("photo-unit").addEventListener("change", function () {
+    showStoredFeaturePhoto(); renderPhotoUnitPicker(photoFilterCounts());
+  });
+  renderPhotoUnitPicker(photoFilterCounts());
+  $("photo-unit-trigger").addEventListener("click", function () {
+    if (this.getAttribute("aria-expanded") === "true") closePhotoUnitPicker(false);
+    else openPhotoUnitPicker(false);
+  });
+  $("photo-unit-trigger").addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault(); openPhotoUnitPicker(true);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (this.getAttribute("aria-expanded") === "true") openPhotoUnitPicker(true);
+      else openPhotoUnitPicker(true);
+    } else if (event.key === "Escape" && this.getAttribute("aria-expanded") === "true") {
+      event.preventDefault(); closePhotoUnitPicker(false);
+    } else if (event.key === "Tab") closePhotoUnitPicker(false);
+  });
+  $("photo-unit-menu").addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown") { event.preventDefault(); movePhotoUnitPickerFocus(1); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); movePhotoUnitPickerFocus(-1); }
+    else if (event.key === "Home") { event.preventDefault(); movePhotoUnitPickerFocus(0, "first"); }
+    else if (event.key === "End") { event.preventDefault(); movePhotoUnitPickerFocus(0, "last"); }
+    else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (event.target.click) event.target.click(); }
+    else if (event.key === "Escape") { event.preventDefault(); closePhotoUnitPicker(true); }
+    else if (event.key === "Tab") {
+      closePhotoUnitPicker(true);
+      if (event.shiftKey) event.preventDefault();
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (!$("photo-unit-picker").contains(event.target)) closePhotoUnitPicker(false);
+  });
   function addPreview(file) {
     var url = URL.createObjectURL(file); previewUrls.push(url);
     if (previewUrls.length === 1) showFeaturePhoto(url, "Selected preview", file.name);
@@ -251,12 +329,12 @@
     var progress = $("photo-progress-wrap"), bar = $("photo-progress-bar"), text = $("photo-progress-text"), track = progress.querySelector(".photo-progress");
     progress.hidden = false; track.setAttribute("aria-valuenow", "0"); bar.style.width = "0%";
     photoUploading = true; $("photo-file").disabled = true; dropzone.setAttribute("aria-disabled", "true");
-    $("photo-unit").disabled = true; $("refresh-photos").disabled = true;
+    $("photo-unit").disabled = true; $("photo-unit-trigger").disabled = true; closePhotoUnitPicker(false); $("refresh-photos").disabled = true;
     var unit = $("photo-unit").value, uploaded = 0;
     function uploadNext(index) {
       if (index >= valid.length) {
         photoUploading = false; $("photo-file").disabled = false; dropzone.removeAttribute("aria-disabled");
-        $("photo-unit").disabled = false; $("refresh-photos").disabled = false;
+        $("photo-unit").disabled = false; $("photo-unit-trigger").disabled = false; $("refresh-photos").disabled = false;
         bar.style.width = "100%"; track.setAttribute("aria-valuenow", "100"); text.textContent = "Complete";
         if (uploaded) { showPhotoToast(uploaded + (uploaded === 1 ? " photo uploaded." : " photos uploaded.")); loadPhotos(true); }
         if (errors.children.length) showPhotoStatus("Some files could not be uploaded. See the messages above.", "error");

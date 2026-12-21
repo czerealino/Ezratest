@@ -67,13 +67,33 @@
     .photo-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, .72fr); align-items: end; gap: 14px; }
     .photo-unit-field { min-width: 0; margin: 0; }
     .photo-unit-field label { margin-bottom: 7px; font-size: .82rem; }
-    .photo-unit-field select, .photo-refresh { height: 50px; min-height: 50px; border-radius: 99px; }
+    .photo-unit-field select, .photo-refresh, .photo-unit-trigger { height: 50px; min-height: 50px; border-radius: 99px; }
     .photo-unit-field select { padding-left: 17px; }
-    .photo-refresh { white-space: nowrap; padding: 9px 20px; }
+    .photo-unit-picker { position: relative; }
+    .photo-unit-native { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+    .photo-unit-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0 16px; border: 1px solid var(--line); color: var(--text); background: #09090c; font: inherit; cursor: pointer; text-align: left; transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .12s ease; }
+    .photo-unit-trigger:hover, .photo-unit-trigger[aria-expanded="true"] { border-color: var(--pink); background: #1c171d; }
+    .photo-unit-trigger:focus-visible, .photo-unit-trigger[aria-expanded="true"] { outline: none; box-shadow: 0 0 0 3px rgba(232,49,124,.15), 0 0 16px rgba(232,49,124,.14); }
+    .photo-unit-trigger:active { transform: scale(.985); }
+    .photo-unit-chevron { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+    .photo-unit-trigger[aria-expanded="true"] .photo-unit-chevron { transform: rotate(180deg); }
+    .photo-unit-menu { position: absolute; z-index: 25; top: calc(100% + 8px); left: 0; width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: #17171d; box-shadow: 0 16px 36px rgba(0,0,0,.48); }
+    .photo-unit-option { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 9px 11px; border: 1px solid transparent; border-radius: 10px; color: var(--text); background: transparent; cursor: pointer; text-align: left; transition: color .2s ease, background .2s ease, border-color .2s ease, transform .12s ease; }
+    .photo-unit-option:hover, .photo-unit-option:focus-visible { outline: none; border-color: var(--pink); background: rgba(255,255,255,.06); }
+    .photo-unit-option:active { transform: scale(.985); }
+    .photo-unit-option[aria-selected="true"] { color: #fff; background: rgba(232,49,124,.14); }
+    .photo-unit-option-code { font-weight: 700; }
+    .photo-unit-option-count { min-width: 24px; margin-left: auto; padding: 1px 7px; border-radius: 99px; color: var(--muted); background: rgba(255,255,255,.07); font-size: .76rem; text-align: center; }
+    .photo-unit-option-check { width: 18px; color: var(--pink); font-weight: 800; text-align: center; }
+    .photo-refresh { white-space: nowrap; padding: 9px 20px; transition: color .2s ease, border-color .2s ease, background .2s ease, transform .12s ease, box-shadow .2s ease; }
+    .photo-refresh.btn.ghost:hover { border-color: var(--pink); background: rgba(232,49,124,.1); box-shadow: 0 4px 14px rgba(232,49,124,.12); transform: translateY(-1px); }
+    .photo-refresh:active { transform: scale(.98); }
     .photo-unit-hint { max-width: 460px; color: var(--muted); font-size: .88rem; }
     .photo-dropzone { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 88px; margin-top: 20px; padding: 16px 22px; border: 1px dashed #555560; border-radius: 16px; color: var(--text); background: rgba(255,255,255,.02); cursor: pointer; text-align: left; transition: border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease; }
     .photo-dropzone:hover, .photo-dropzone.is-dragover { border-color: var(--pink); background: rgba(232,49,124,.08); box-shadow: 0 0 0 3px rgba(232,49,124,.10); }
+    .photo-dropzone:hover { transform: translateY(-1px); }
     .photo-dropzone.is-dragover { transform: scale(1.005); }
+    .photo-dropzone:active { transform: scale(.995); }
     .photo-dropzone:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
     .photo-upload-plus { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 14px; color: #fff; background: var(--pink); font-size: 1.7rem; font-weight: 700; line-height: 1; box-shadow: 0 5px 18px rgba(255,45,119,.22); }
     .photo-upload-copy { display: grid; gap: 4px; }
@@ -98,12 +118,14 @@
     .photo-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 0 12px; }
     .photo-toolbar h2 { font-size: 1.2rem; }
     .photo-filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .photo-filter-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--panel); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: color .16s, border-color .16s, background .16s; }
+    .photo-filter-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--panel); font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; transition: color .2s ease, border-color .2s ease, background .2s ease, transform .12s ease, box-shadow .2s ease; }
     .photo-filter-chip:hover, .photo-filter-chip[aria-pressed="true"] { color: #fff; border-color: var(--pink); background: rgba(232,49,124,.14); }
+    .photo-filter-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,49,124,.1); }
     .photo-filter-count { min-width: 20px; padding: 0 5px; border-radius: 99px; color: var(--text); background: var(--panel-2); text-align: center; font-size: .74rem; }
     .photo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-    .photo-card { position: relative; min-width: 0; overflow: hidden; padding: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; transition: opacity .22s ease, transform .22s ease, border-color .18s ease; }
-    .photo-card:hover { border-color: #51404d; transform: translateY(-2px); }
+    .photo-card { position: relative; min-width: 0; overflow: hidden; padding: 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; transition: opacity .2s ease, transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .photo-card:hover { border-color: #51404d; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.2); }
+    .photo-card:active { transform: scale(.99); }
     .photo-card.is-removing { opacity: 0; transform: scale(.95); }
     .photo-preview-button { display: block; position: relative; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 9px; background: var(--bg); cursor: zoom-in; }
     .photo-preview-button:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
@@ -112,11 +134,13 @@
     .photo-unit-badge { position: absolute; top: 9px; left: 9px; padding: 4px 9px; border: 1px solid rgba(255,255,255,.2); border-radius: 99px; color: #fff; background: rgba(0,0,0,.75); font-size: .72rem; font-weight: 700; letter-spacing: .04em; }
     .photo-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 1px 1px; }
     .photo-card-name { min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }
-    .photo-remove { opacity: 0; min-height: 34px; padding: 5px 10px; font-size: .78rem; transition: opacity .16s ease, border-color .16s ease, background .16s ease; }
+    .photo-remove { opacity: 0; min-height: 34px; padding: 5px 10px; font-size: .78rem; transition: opacity .2s ease, border-color .2s ease, background .2s ease, transform .12s ease, box-shadow .2s ease; }
     .photo-card:hover .photo-remove, .photo-remove:focus-visible { opacity: 1; }
     .btn.ghost.photo-remove:hover { color: #fff; border-color: var(--pink); background: rgba(232,49,124,.12); }
+    .photo-remove:hover { border-color: var(--pink); box-shadow: 0 4px 14px rgba(232,49,124,.12); transform: translateY(-1px); }
+    .photo-remove:active, .photo-filter-chip:active { transform: scale(.97); }
     .photo-remove:focus-visible, .photo-refresh:focus-visible, .photo-filter-chip:focus-visible, .photo-empty .btn:focus-visible, .photo-lightbox-close:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
-    .photo-unit-field select:disabled, .photo-refresh:disabled, .photo-dropzone[aria-disabled="true"] { opacity: .58; cursor: wait; }
+    .photo-unit-trigger:disabled, .photo-unit-field select:disabled, .photo-refresh:disabled, .photo-dropzone[aria-disabled="true"] { opacity: .58; cursor: wait; }
     .photo-preview-info .failed { color: #ff9caf; }
     .photo-preview-info .uploaded { color: #8be3b0; }
     .photo-empty { display: grid; justify-items: center; gap: 10px; grid-column: 1 / -1; min-height: 240px; padding: 32px 20px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); background: var(--panel); text-align: center; }
@@ -168,7 +192,10 @@
       .photo-lightbox { padding: 16px; }
       .photo-toast { right: 16px; bottom: 16px; }
     }
-    @media (hover: none) { .photo-remove { opacity: 1; } }
+    @media (hover: none), (pointer: coarse) {
+      .photo-remove { opacity: 1; }
+      .photo-card:hover, .photo-dropzone:hover, .photo-filter-chip:hover, .photo-refresh:hover, .photo-remove:hover { transform: none; }
+    }
     @media (max-width: 420px) {
       .photo-grid { grid-template-columns: 1fr; }
       .photo-upload-panel { padding: 14px; border-radius: 16px; }
@@ -183,7 +210,7 @@
       .photo-config { gap: 12px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .photo-dropzone, .photo-card, .photo-card-image, .photo-remove, .photo-toast, .photo-progress-bar { transition: none; }
+      .photo-unit-trigger, .photo-unit-chevron, .photo-unit-option, .photo-refresh, .photo-dropzone, .photo-card, .photo-card-image, .photo-remove, .photo-filter-chip, .photo-toast, .photo-progress-bar { transition: none; }
       .photo-skeleton-thumb::after, .photo-skeleton-line::after { animation: none; }
     }
   </style>
@@ -249,7 +276,17 @@
             </div>
             <div class="photo-config">
               <div class="photo-settings">
-                <div class="field photo-unit-field"><label for="photo-unit">Show photo on</label><select id="photo-unit"><option>CA</option><option>CW</option><option>CM</option><option>PTERS</option></select></div>
+                <div class="field photo-unit-field">
+                  <label for="photo-unit-trigger">Show photo on</label>
+                  <div class="photo-unit-picker" id="photo-unit-picker">
+                    <button class="photo-unit-trigger" id="photo-unit-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="photo-unit-menu">
+                      <span id="photo-unit-trigger-value">CA</span>
+                      <svg class="photo-unit-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="photo-unit-menu" id="photo-unit-menu" role="listbox" aria-label="Choose business unit" hidden></div>
+                    <select id="photo-unit" class="photo-unit-native" aria-hidden="true" tabindex="-1"><option>CA</option><option>CW</option><option>CM</option><option>PTERS</option></select>
+                  </div>
+                </div>
                 <button class="btn ghost small photo-refresh" id="refresh-photos" type="button">Refresh</button>
               </div>
               <p class="photo-unit-hint">Photos are shown on the matching business unit page. Select multiple images to add them together.</p>
