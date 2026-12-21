@@ -34,6 +34,7 @@
   }
   function setStatus(node, text, cls) { node.textContent = text; node.className = "status" + (cls ? " " + cls : ""); }
 
+  /* ---------- Login ---------- */
   function showApp() {
     $("login").hidden = true; $("app").hidden = false;
     loadInquiries();
@@ -67,6 +68,7 @@
   });
   if (pw) tryLogin(true);
 
+  /* ---------- Tabs ---------- */
   var loaded = {};
   document.querySelectorAll(".tabs button").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -78,6 +80,7 @@
     });
   });
 
+  /* ---------- Inquiries ---------- */
   var inquiries = [];
   var UNIT_NAMES = { CA: "CA Business Unit", CW: "CW Business Unit", CM: "CM Business Unit", PTERS: "PTERS Business Unit" };
 
@@ -510,6 +513,7 @@
   });
   $("refresh").addEventListener("click", loadInquiries);
 
+  /* ---------- Products / projects editors ---------- */
   var FIELDS = {
     services: [
       ["title", "Title", "text"], ["blurb", "Short description", "text"],

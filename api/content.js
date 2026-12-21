@@ -1,6 +1,8 @@
 const db = require("../lib/db");
 const u = require("../lib/util");
 
+// Public: returns editable services and projects.
+// "items: null" means nothing was saved yet, so the website shows its built-in sample data.
 module.exports = async (req, res) => {
   if (req.method !== "GET") return u.send(res, 405, { error: "Method not allowed" });
   const type = req.query && req.query.type;

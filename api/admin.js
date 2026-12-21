@@ -15,6 +15,7 @@ function validImage(bytes, mime) {
   return false;
 }
 
+// Private: every request needs the ADMIN_PASSWORD in the "x-admin-password" header.
 module.exports = async (req, res) => {
   if (req.method !== "POST") return u.send(res, 405, { error: "Method not allowed" });
 

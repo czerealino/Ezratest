@@ -1,9 +1,12 @@
 const db = require("../lib/db");
 const u = require("../lib/util");
 
+// Public read-only endpoint: returns photo metadata, or an individual stored image.
 module.exports = async (req, res) => {
   if (req.method !== "GET") return u.send(res, 405, { error: "Method not allowed" });
 
+  // Photos can be added or removed at any time, so never cache the gallery
+  // metadata or image responses in a browser or Vercel's edge cache.
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
   res.setHeader("Pragma", "no-cache");
   res.setHeader("Expires", "0");
