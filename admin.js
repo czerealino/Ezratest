@@ -521,7 +521,7 @@
   };
   var BLANK = {
     services: function () { return { id: "", title: "New service", blurb: "", desc: "", image: "images/booth-truck.jpg", points: [] }; },
-    projects: function () { return { id: "", title: "New project", tag: "Project", desc: "", image: "images/booth-truck.jpg", images: [], pos: "center center" }; }
+    projects: function () { return { id: "", title: "New project", tag: "Project", desc: "", image: "", images: [], pos: "center center" }; }
   };
 
   function loadContent(type) {
@@ -558,14 +558,28 @@
     sel.value = known ? item.image : "__custom";
     url.value = known ? "" : item.image;
     url.hidden = known;
-    var preview = allowUpload ? el("img", "project-image-preview") : null;
+    var preview = allowUpload ? el("img", "project-image-feature-image") : null;
+    var previewFrame = allowUpload ? el("div", "project-image-feature-preview photo-feature-preview") : null;
+    var previewEmpty = allowUpload ? el("div", "photo-feature-empty") : null;
+    if (allowUpload) {
+      previewEmpty.setAttribute("aria-hidden", "true");
+      var previewIcon = el("span", "photo-feature-icon");
+      previewIcon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>';
+      previewEmpty.appendChild(previewIcon);
+      previewEmpty.appendChild(el("strong", null, "Photo preview"));
+      previewEmpty.appendChild(el("small", null, "Select or upload a photo to preview it here."));
+      previewFrame.appendChild(previewEmpty);
+      previewFrame.appendChild(preview);
+    }
     function updatePreview() {
       if (!preview) return;
       preview.hidden = !item.image;
+      previewEmpty.hidden = !!item.image;
+      previewFrame.classList.toggle("has-preview", !!item.image);
       if (item.image) preview.src = item.image;
     }
     sel.addEventListener("change", function () {
-      if (sel.value === "__custom") { url.hidden = false; item.image = url.value || "images/booth-truck.jpg"; }
+      if (sel.value === "__custom") { url.hidden = false; item.image = url.value; }
       else { url.hidden = true; item.image = sel.value; }
       updatePreview();
       if (allowUpload) updateImageButtons();
@@ -574,11 +588,9 @@
     wrap.appendChild(sel); wrap.appendChild(url);
     if (allowUpload) {
       var tools = el("div", "project-image-tools");
-      var upload = el("button", "btn ghost small project-image-upload", "Upload picture"); upload.type = "button";
-      var addMore = el("button", "btn ghost small project-image-upload", "Add more pictures"); addMore.type = "button";
+      var upload = el("button", "btn small project-image-upload", "Upload picture"); upload.type = "button";
       var removePicture = el("button", "btn ghost small project-image-remove", "Remove picture"); removePicture.type = "button";
       var file = el("input", "project-image-file"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.hidden = true;
-      var moreFile = el("input", "project-image-file"); moreFile.type = "file"; moreFile.accept = "image/jpeg,image/png,image/webp"; moreFile.multiple = true; moreFile.hidden = true;
       var extraPreviews = el("div", "project-image-extra-previews");
       var status = el("small", "hint project-image-status", "JPG, PNG or WebP · 1 MB max. Save this project to publish changes.");
       function updateImageButtons() {
@@ -604,7 +616,6 @@
         status.textContent = "Picture removed from this draft. Click Save project to publish."; status.className = "hint project-image-status success";
       });
       upload.addEventListener("click", function () { file.click(); });
-      addMore.addEventListener("click", function () { moreFile.click(); });
       file.addEventListener("change", function () {
         var chosen = file.files && file.files[0];
         if (!chosen) return;
@@ -626,35 +637,8 @@
           status.textContent = error.message || "Could not upload this picture."; status.className = "hint project-image-status bad";
         }).then(function () { upload.disabled = false; file.value = ""; });
       });
-      moreFile.addEventListener("change", function () {
-        var chosenFiles = Array.from(moreFile.files || []);
-        if (!chosenFiles.length) return;
-        var valid = chosenFiles.filter(function (chosen) {
-          if (["image/jpeg", "image/png", "image/webp"].indexOf(chosen.type) < 0 || chosen.size > 1024 * 1024) {
-            status.textContent = chosen.name + ": choose JPG, PNG or WebP up to 1 MB."; status.className = "hint project-image-status bad"; return false;
-          }
-          return true;
-        });
-        valid = valid.slice(0, Math.max(0, 12 - (item.images || []).length));
-        if (!valid.length) { if (!chosenFiles.length || (item.images || []).length >= 12) status.textContent = "A project can have up to 12 additional pictures."; moreFile.value = ""; return; }
-        addMore.disabled = true; status.textContent = "Uploading pictures…"; status.className = "hint project-image-status";
-        Promise.all(valid.map(function (chosen) {
-          return readPhoto(chosen).then(function (dataUrl) {
-            return api({ action: "upload_project_photo", mime: chosen.type, name: chosen.name, data: dataUrl.split(",")[1] || "" });
-          }).then(function (res) {
-            if (res.status !== 200) throw new Error(res.body.error || "Could not upload a picture.");
-            return res.body.image;
-          });
-        })).then(function (images) {
-          item.images = (item.images || []).concat(images); renderExtraPreviews(); updateImageButtons();
-          status.textContent = images.length + (images.length === 1 ? " picture added to this draft. Click Save project to publish." : " pictures added to this draft. Click Save project to publish.");
-          status.className = "hint project-image-status success";
-        }).catch(function (error) {
-          status.textContent = error.message || "Could not upload the pictures."; status.className = "hint project-image-status bad";
-        }).then(function () { addMore.disabled = false; moreFile.value = ""; });
-      });
-      tools.appendChild(upload); tools.appendChild(addMore); tools.appendChild(removePicture); tools.appendChild(file); tools.appendChild(moreFile); tools.appendChild(status);
-      wrap.appendChild(tools); wrap.appendChild(preview); wrap.appendChild(extraPreviews); updatePreview(); renderExtraPreviews();
+      tools.appendChild(upload); tools.appendChild(removePicture); tools.appendChild(file); tools.appendChild(status);
+      wrap.appendChild(tools); wrap.appendChild(previewFrame); wrap.appendChild(extraPreviews); updatePreview(); renderExtraPreviews();
       updateImageButtons();
     }
     return wrap;
@@ -708,7 +692,7 @@
       });
       tools.appendChild(rm);
       if (type === "projects") {
-        var saveProject = el("button", "btn small", "Save project"); saveProject.type = "button";
+        var saveProject = el("button", "btn small project-save-button", "Save project"); saveProject.type = "button";
         saveProject.addEventListener("click", function () {
           var nextPublished = copy(publishedProjects || []);
           var publishedIndex = nextPublished.findIndex(function (project) { return project.id === item.id; });
