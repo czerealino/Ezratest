@@ -359,7 +359,16 @@
       reply.rel = "noopener noreferrer";
       reply.addEventListener("click", function () {
         if ((q.status || "New") !== "New") return;
-        saveInquiryStatus(q, "Replied").catch(function (error) {
+        q.status = "Replied";
+        var badge = reply.closest(".inq").querySelector(".status-badge");
+        var select = reply.closest(".inq").querySelector(".inq-state select");
+        badge.textContent = "Replied"; badge.className = "status-badge status-replied";
+        if (select) select.value = "Replied";
+        saveInquiryStatus(q, "Replied").then(function () {
+          setStatus($("inq-status"), "Status saved as Replied.", "ok");
+        }).catch(function (error) {
+          q.status = "New";
+          renderInquiries();
           setStatus($("inq-status"), error.message || "Could not save reply status.", "bad");
         });
       });
