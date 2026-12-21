@@ -3,16 +3,9 @@
   /* ---------- Public, read-only business unit photos ---------- */
   if (document.querySelector("[data-unit-gallery]")) {
     var galleries = document.querySelectorAll("[data-unit-gallery]");
-    galleries.forEach(function (frame) {
-      frame.hidden = false;
-      frame.setAttribute("aria-live", "polite");
-      frame.setAttribute("aria-busy", "true");
-      frame.textContent = "Loading photos…";
-      frame.classList.add("gallery-loading");
-    });
     fetch("/api/photos", { headers: { Accept: "application/json" }, cache: "no-store" })
     .then(function (r) {
-      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "Photo gallery is temporarily unavailable."); });
+      if (!r.ok) throw new Error("Photo gallery is temporarily unavailable.");
       return r.json();
     })
     .then(function (j) {
@@ -20,25 +13,101 @@
       galleries.forEach(function (frame) {
         var unit = frame.getAttribute("data-unit-gallery");
         var items = j.items.filter(function (photo) { return photo.unit === unit; });
-        frame.setAttribute("aria-busy", "false");
-        frame.classList.remove("gallery-loading");
-        frame.textContent = "";
         if (!items.length) { frame.hidden = true; return; }
-        var heading = document.createElement("h2"); heading.className = "unit-gallery-title"; heading.textContent = "Photo Gallery";
-        var grid = document.createElement("div"); grid.className = "unit-photo-grid";
-        items.forEach(function (photo) {
-          var img = document.createElement("img"); img.src = "/api/photos?id=" + encodeURIComponent(photo.id);
-          img.alt = photo.name || unit + " Business Unit photo"; img.loading = "lazy"; grid.appendChild(img);
-        });
-        frame.appendChild(heading); frame.appendChild(grid); frame.hidden = false;
+        initUnitPhotoSlider(frame, unit, items);
       });
-    }).catch(function (error) {
+    }).catch(function () {
       galleries.forEach(function (frame) {
-        frame.setAttribute("aria-busy", "false"); frame.classList.remove("gallery-loading");
-        frame.textContent = "Photo gallery unavailable: " + (error.message || "Please try again later.");
-        frame.hidden = false;
+        frame.hidden = true;
       });
     });
+  }
+
+  function initUnitPhotoSlider(frame, unit, items) {
+    var count = items.length;
+    var index = 0;
+    var touchStartX = null;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    var viewport = document.createElement("div"); viewport.className = "unit-slider-viewport";
+    var slider = document.createElement("div"); slider.className = "unit-slider";
+    slider.setAttribute("role", "region"); slider.setAttribute("aria-roledescription", "carousel");
+    slider.setAttribute("aria-label", unit + " photo gallery"); slider.tabIndex = 0;
+    var track = document.createElement("div"); track.className = "unit-slider-track";
+    var counter = document.createElement("span"); counter.className = "unit-slider-counter";
+    counter.setAttribute("aria-live", "off");
+
+    items.forEach(function (photo, i) {
+      var slide = document.createElement("div"); slide.className = "unit-slider-slide";
+      slide.setAttribute("role", "group"); slide.setAttribute("aria-roledescription", "slide");
+      slide.setAttribute("aria-label", (i + 1) + " of " + count);
+      var img = document.createElement("img");
+      img.src = "/api/photos?id=" + encodeURIComponent(photo.id);
+      img.alt = photo.name || unit + " business unit photo " + (i + 1);
+      img.loading = i === 0 ? "eager" : "lazy";
+      slide.appendChild(img); track.appendChild(slide);
+    });
+    viewport.appendChild(track);
+    slider.appendChild(viewport);
+
+    var controls = null;
+    var dots = [];
+    slider.appendChild(counter);
+    if (count > 1) {
+      controls = document.createElement("div"); controls.className = "unit-slider-controls";
+      var previous = document.createElement("button"); previous.type = "button";
+      previous.className = "unit-slider-arrow unit-slider-previous"; previous.setAttribute("aria-label", "Previous photo"); previous.textContent = "‹";
+      var next = document.createElement("button"); next.type = "button";
+      next.className = "unit-slider-arrow unit-slider-next"; next.setAttribute("aria-label", "Next photo"); next.textContent = "›";
+      controls.appendChild(previous); controls.appendChild(next); slider.appendChild(controls);
+      var dotList = document.createElement("div"); dotList.className = "unit-slider-dots";
+      dotList.setAttribute("role", "group"); dotList.setAttribute("aria-label", "Choose a photo");
+      items.forEach(function (_, i) {
+        var dot = document.createElement("button"); dot.type = "button"; dot.className = "unit-slider-dot";
+        dot.setAttribute("aria-label", "Show photo " + (i + 1)); dot.setAttribute("aria-current", i === 0 ? "true" : "false");
+        dot.addEventListener("click", function () { show(i); });
+        dotList.appendChild(dot); dots.push(dot);
+      });
+      slider.appendChild(dotList);
+      previous.addEventListener("click", function () { show(index - 1); });
+      next.addEventListener("click", function () { show(index + 1); });
+      slider.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft") { event.preventDefault(); show(index - 1); }
+        else if (event.key === "ArrowRight") { event.preventDefault(); show(index + 1); }
+      });
+      slider.addEventListener("touchstart", function (event) {
+        if (event.touches.length === 1) touchStartX = event.touches[0].clientX;
+      }, { passive: true });
+      slider.addEventListener("touchend", function (event) {
+        if (touchStartX === null || !event.changedTouches.length) return;
+        var delta = event.changedTouches[0].clientX - touchStartX; touchStartX = null;
+        if (Math.abs(delta) > 40) show(index + (delta < 0 ? 1 : -1));
+      }, { passive: true });
+      slider.addEventListener("touchcancel", function () { touchStartX = null; }, { passive: true });
+    }
+
+    function show(nextIndex) {
+      index = (nextIndex + count) % count;
+      track.style.transform = "translateX(" + (-index * 100 / count) + "%)";
+      counter.textContent = (index + 1) + " / " + count;
+      dots.forEach(function (dot, i) { dot.setAttribute("aria-current", i === index ? "true" : "false"); });
+    }
+    function syncAutoplay() {
+      if (count < 2 || document.hidden || frame.matches(":hover") || (reduceMotion && reduceMotion.matches)) {
+        if (slider.timer) { clearInterval(slider.timer); slider.timer = null; }
+      } else if (!slider.timer) {
+        slider.timer = setInterval(function () { show(index + 1); }, 4000);
+      }
+    }
+    if (count > 1) {
+      slider.addEventListener("mouseenter", syncAutoplay);
+      slider.addEventListener("mouseleave", syncAutoplay);
+      document.addEventListener("visibilitychange", syncAutoplay);
+      if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener("change", syncAutoplay);
+      else if (reduceMotion && reduceMotion.addListener) reduceMotion.addListener(syncAutoplay);
+      show(0); syncAutoplay();
+    } else { counter.textContent = "1 / 1"; }
+    frame.appendChild(slider);
+    frame.hidden = false;
   }
 
   /* ---------- Mobile menu ---------- */
