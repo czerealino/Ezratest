@@ -136,7 +136,8 @@
     var tag = $("photo-feature-tag"); tag.textContent = label || "Preview"; tag.hidden = false;
   }
   function showStoredFeaturePhoto() {
-    var featured = photos.find(function (photo) { return photoFilter === "All" || photo.unit === photoFilter; });
+    var selectedUnit = $("photo-unit").value;
+    var featured = photos.find(function (photo) { return photo.unit === selectedUnit; });
     if (featured) showFeaturePhoto("/api/photos?id=" + encodeURIComponent(featured.id), featured.unit + " photo", featured.name || featured.unit + " photo");
     else {
       $("photo-feature-image").removeAttribute("src"); $("photo-feature-image").hidden = true;
@@ -159,7 +160,7 @@
   function renderPhotos() {
     var box = $("photo-grid"); box.innerHTML = "";
     box.setAttribute("aria-busy", "false");
-    if (!previewUrls.length) showStoredFeaturePhoto();
+    showStoredFeaturePhoto();
     renderPhotoFilters();
     var visible = photos.filter(function (photo) { return photoFilter === "All" || photo.unit === photoFilter; });
     if (!visible.length) {
@@ -199,6 +200,7 @@
     }).catch(function () { photos = []; renderPhotos(); showPhotoStatus("Could not reach the server.", "error"); });
   }
   $("refresh-photos").addEventListener("click", loadPhotos);
+  $("photo-unit").addEventListener("change", showStoredFeaturePhoto);
   function addPreview(file) {
     var url = URL.createObjectURL(file); previewUrls.push(url);
     if (previewUrls.length === 1) showFeaturePhoto(url, "Selected preview", file.name);
