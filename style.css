@@ -167,6 +167,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outl
 .info-box dl div { margin-bottom: 14px; }
 .info-box dt { color: var(--muted); font-size: .85rem; }
 .info-box dd { font-weight: 600; }
+.map-link { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; color: inherit; text-decoration: none; border-radius: 6px; }
+.map-link:hover .map-link-action { color: #ff72a6; text-decoration: underline; text-underline-offset: 3px; }
+.map-link:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
+.map-link-action { display: inline-flex; align-items: center; gap: 6px; color: var(--pink); font-size: .86rem; font-weight: 700; transition: color .2s ease; }
+.map-link-action svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 footer { border-top: 1px solid var(--line); padding: 44px 0 26px; }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; margin-bottom: 28px; }
