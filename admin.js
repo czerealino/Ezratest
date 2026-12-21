@@ -543,7 +543,7 @@
     return w;
   }
 
-  function imageControl(item) {
+  function imageControl(item, allowUpload) {
     var wrap = el("div");
     var sel = el("select");
     IMAGES.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
@@ -553,12 +553,48 @@
     sel.value = known ? item.image : "__custom";
     url.value = known ? "" : item.image;
     url.hidden = known;
+    var preview = allowUpload ? el("img", "project-image-preview") : null;
+    function updatePreview() {
+      if (!preview) return;
+      preview.hidden = !item.image;
+      if (item.image) preview.src = item.image;
+    }
     sel.addEventListener("change", function () {
       if (sel.value === "__custom") { url.hidden = false; item.image = url.value || "images/booth-truck.jpg"; }
       else { url.hidden = true; item.image = sel.value; }
+      updatePreview();
     });
-    url.addEventListener("input", function () { item.image = url.value; });
+    url.addEventListener("input", function () { item.image = url.value; updatePreview(); });
     wrap.appendChild(sel); wrap.appendChild(url);
+    if (allowUpload) {
+      var tools = el("div", "project-image-tools");
+      var upload = el("button", "btn ghost small project-image-upload", "Upload picture"); upload.type = "button";
+      var file = el("input", "project-image-file"); file.type = "file"; file.accept = "image/jpeg,image/png,image/webp"; file.hidden = true;
+      var status = el("small", "hint project-image-status", "JPG, PNG or WebP · 1 MB max. Save projects to publish the image.");
+      upload.addEventListener("click", function () { file.click(); });
+      file.addEventListener("change", function () {
+        var chosen = file.files && file.files[0];
+        if (!chosen) return;
+        if (["image/jpeg", "image/png", "image/webp"].indexOf(chosen.type) < 0) {
+          status.textContent = "Choose a JPG, PNG or WebP image."; status.className = "hint project-image-status bad"; file.value = ""; return;
+        }
+        if (chosen.size > 1024 * 1024) {
+          status.textContent = "This image is larger than 1 MB."; status.className = "hint project-image-status bad"; file.value = ""; return;
+        }
+        upload.disabled = true; status.textContent = "Uploading picture…"; status.className = "hint project-image-status";
+        readPhoto(chosen).then(function (dataUrl) {
+          return api({ action: "upload_project_photo", mime: chosen.type, name: chosen.name, data: dataUrl.split(",")[1] || "" });
+        }).then(function (res) {
+          if (res.status !== 200) throw new Error(res.body.error || "Could not upload this picture.");
+          item.image = res.body.image; sel.value = "__custom"; url.value = item.image; url.hidden = false; updatePreview();
+          status.textContent = "Picture uploaded. Click Save projects to publish it."; status.className = "hint project-image-status success";
+        }).catch(function (error) {
+          status.textContent = error.message || "Could not upload this picture."; status.className = "hint project-image-status bad";
+        }).then(function () { upload.disabled = false; file.value = ""; });
+      });
+      tools.appendChild(upload); tools.appendChild(file); tools.appendChild(status);
+      wrap.appendChild(tools); wrap.appendChild(preview); updatePreview();
+    }
     return wrap;
   }
 
@@ -603,7 +639,7 @@
       var simple = [], rest = [];
       FIELDS[type].forEach(function (f) {
         var k = f[0], label = f[1], kind = f[2], node;
-        if (kind === "image") node = imageControl(item);
+        if (kind === "image") node = imageControl(item, type === "projects");
         else if (kind === "points") node = pointsControl(item);
         else if (kind === "textarea") { node = el("textarea"); node.value = item[k] || ""; node.addEventListener("input", function () { item[k] = node.value; }); }
         else {

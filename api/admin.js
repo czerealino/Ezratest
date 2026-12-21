@@ -103,6 +103,18 @@ module.exports = async (req, res) => {
       return u.send(res, 200, { ok: true, item: { id, unit, name } });
     }
 
+    if (action === "upload_project_photo") {
+      const mime = u.text(b.mime, 30);
+      const data = String(b.data || "");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) return u.send(res, 400, { error: "Only JPG, PNG, and WebP images are allowed." });
+      if (!data || data.length > 1400000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return u.send(res, 400, { error: "Image data is invalid or too large. The limit is 1 MB." });
+      const bytes = Buffer.from(data, "base64");
+      if (bytes.length > 1024 * 1024 || bytes.toString("base64") !== data || !validImage(bytes, mime)) return u.send(res, 400, { error: "The file does not match a supported image type or exceeds 1 MB." });
+      const id = crypto.randomUUID();
+      await db.cmd(["SET", "ezra:portfolio-photo:" + id, JSON.stringify({ mime, data })]);
+      return u.send(res, 200, { ok: true, image: "/api/photos?id=" + id });
+    }
+
     if (action === "delete_photo") {
       const id = u.text(b.id, 40);
       if (!/^[0-9a-f-]{36}$/i.test(id)) return u.send(res, 400, { error: "Invalid photo." });

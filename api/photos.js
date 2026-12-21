@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
 
   try {
     if (id) {
-      const raw = await db.cmd(["GET", "ezra:photo:" + id]);
+      const raw = await db.cmd(["GET", "ezra:photo:" + id]) || await db.cmd(["GET", "ezra:portfolio-photo:" + id]);
       if (!raw) return u.send(res, 404, { error: "Photo not found." });
       const photo = JSON.parse(raw);
       const bytes = Buffer.from(photo.data, "base64");
