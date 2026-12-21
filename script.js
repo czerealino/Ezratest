@@ -1,6 +1,5 @@
 (function () {
 
-  /* ---------- Public, read-only business unit photos ---------- */
   if (document.querySelector("[data-unit-gallery]")) {
     var galleries = document.querySelectorAll("[data-unit-gallery]");
     fetch("/api/photos", { headers: { Accept: "application/json" }, cache: "no-store" })
@@ -216,7 +215,6 @@
     }
   }
 
-  /* ---------- Mobile menu ---------- */
   var burger = document.getElementById("burger");
   var menu = document.getElementById("menu");
   if (burger && menu) {
@@ -226,7 +224,6 @@
     });
   }
 
-  /* ---------- Overlay helpers ---------- */
   var lastFocus = null;
   function openOverlay(el, focusEl) {
     lastFocus = document.activeElement;
@@ -252,7 +249,6 @@
     document.querySelectorAll(".overlay.open").forEach(closeOverlay);
   });
 
-  /* ---------- Inquiry popup ---------- */
   var inqOverlay = document.getElementById("inquiry-overlay");
   function openInquiry(unit, message) {
     if (!inqOverlay) return;
@@ -271,7 +267,6 @@
     });
   });
 
-  /* ---------- Inquiry forms (popup + contact page) ---------- */
   document.querySelectorAll("form.inq-form").forEach(function (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -328,7 +323,6 @@
     });
   });
 
-  /* ---------- Service popup (Services page) ---------- */
   var svcOverlay = document.getElementById("service-overlay");
   var current = null;
   if (svcOverlay) {
@@ -358,7 +352,6 @@
     });
   }
 
-  /* ---------- Slide-in on scroll ---------- */
   (function () {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var sel = ".section-head, .page-hero .container > *, .hero .grid-2 > *, .tile, .work, .card, .cta, .info-box, .contact-grid > *, .grid-2 > *, .foot-grid > *";
@@ -381,14 +374,12 @@
         var el = en.target;
         io.unobserve(el);
         el.classList.add("in");
-        // after the animation, drop the helper classes so hover effects stay snappy
         setTimeout(function () { el.classList.remove("reveal", "from-left", "from-right", "in"); el.style.removeProperty("--d"); }, 1500);
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
     document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
   })();
 
-  /* ---------- Hero slider ---------- */
   (function () {
     var root = document.getElementById("hero-slider");
     if (!root) return;
@@ -427,7 +418,6 @@
     go(0); restart();
   })();
 
-  /* ---------- Sliding project row ---------- */
   document.querySelectorAll(".carousel").forEach(function (c) {
     var track = c.querySelector(".track");
     c.querySelectorAll("[data-dir]").forEach(function (b) {
@@ -438,7 +428,6 @@
     });
   });
 
-  /* ---------- Live data from the database (falls back to the built-in samples) ---------- */
   function loadContent(type) {
     return fetch("/api/content?type=" + type, { headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok ? r.json() : null; })

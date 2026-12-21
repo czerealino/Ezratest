@@ -1,4 +1,3 @@
-// Built-in sample data. The admin page starts from this.
 window.EZRA_DEFAULTS = {
  "services": [
   {

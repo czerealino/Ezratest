@@ -5,8 +5,8 @@
   --line: #2a2a33;
   --text: #ffffff;
   --muted: #b5b5c2;
-  --pink: #e8317c;   /* magenta from the logo (main accent) */
-  --blue: #2bb3e3;   /* cyan from the logo */
+  --pink: #e8317c;
+  --blue: #2bb3e3;
   --cyan: #2bb3e3;
   --yellow: #fdb913;
 }
@@ -22,7 +22,6 @@ a { color: inherit; text-decoration: none; }
 img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 20px; }
 
-/* Header + navigation */
 header { position: sticky; top: 0; z-index: 30; background: rgba(0,0,0,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
 .nav { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
 .logo { display: inline-block; line-height: 0; }
@@ -49,14 +48,12 @@ header { position: sticky; top: 0; z-index: 30; background: rgba(0,0,0,.96); bac
 .menu a.nav-cta:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
 .burger { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; width: 42px; height: 40px; font-size: 1.3rem; cursor: pointer; }
 
-/* Buttons */
 .btn { display: inline-block; padding: 12px 26px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; background: var(--pink); color: #fff !important; border: 2px solid var(--pink); }
 .btn:hover { background: var(--pink); border-color: var(--pink); }
 .btn.ghost { background: transparent; border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--blue); background: transparent; }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
-/* Layout bits */
 section { padding: 70px 0; }
 .alt { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .eyebrow { color: var(--pink); font-weight: 700; letter-spacing: .12em; font-size: .8rem; text-transform: uppercase; margin-bottom: 12px; }
@@ -125,7 +122,6 @@ h2 { font-size: 2rem; line-height: 1.2; }
 .ratio-45 { aspect-ratio: 4 / 5; }
 .ratio-32 { aspect-ratio: 3 / 2; }
 
-/* Hero */
 .hero { padding: 56px 0 70px; }
 .hero .grid-2 { grid-template-columns: 1fr 480px; gap: 56px; }
 .page-hero { padding: 54px 0 46px; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -134,7 +130,6 @@ h2 { font-size: 2rem; line-height: 1.2; }
 .crumbs { color: var(--muted); font-size: .88rem; margin-bottom: 14px; }
 .crumbs a:hover { color: var(--text); }
 
-/* Cards */
 .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; }
 a.tile:hover { transform: translateY(-4px); border-color: var(--acc, var(--pink)); }
 .tile .code { font-size: 1.9rem; font-weight: 800; color: var(--pink); letter-spacing: .04em; }
@@ -148,7 +143,6 @@ a.tile:hover { transform: translateY(-4px); border-color: var(--acc, var(--pink)
 .points li::before { content: ""; position: absolute; left: 0; top: .55em; width: 12px; height: 12px; border-radius: 3px; background: var(--pink); }
 .prose p { color: var(--muted); margin-bottom: 14px; }
 
-/* Products */
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; cursor: pointer; text-align: left; color: inherit; font: inherit; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; }
 .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--pink); outline: none; }
 .card-img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel-2); }
@@ -161,7 +155,6 @@ a.tile:hover { transform: translateY(-4px); border-color: var(--acc, var(--pink)
 .price { font-weight: 800; font-size: 1.2rem; }
 .view { color: var(--pink); font-weight: 700; font-size: .9rem; }
 
-/* Portfolio */
 .work { display: block; color: inherit; text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .work .thumb { aspect-ratio: 3 / 2; }
 .work .info { padding: 18px 20px 22px; }
@@ -170,7 +163,6 @@ a.tile:hover { transform: translateY(-4px); border-color: var(--acc, var(--pink)
 .work p { color: var(--muted); font-size: .95rem; }
 .note { margin-top: 26px; color: var(--muted); font-size: .95rem; padding: 14px 18px; border: 1px dashed var(--line); border-radius: 12px; }
 
-/* CTA + forms */
 .cta { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 46px 24px; text-align: center; }
 .cta h2 { margin-bottom: 8px; }
 .cta p { color: var(--muted); margin-bottom: 22px; }
@@ -207,7 +199,6 @@ footer a:hover { color: var(--text); }
 footer p { color: var(--muted); font-size: .95rem; }
 .copy { text-align: center; color: var(--muted); font-size: .88rem; border-top: 1px solid var(--line); padding-top: 20px; }
 
-/* Popups */
 .overlay { position: fixed; inset: 0; z-index: 50; display: none; background: rgba(0,0,0,.78); padding: 20px; overflow-y: auto; }
 .overlay.open { display: flex; }
 .modal { position: relative; width: 100%; margin: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
@@ -228,7 +219,6 @@ footer p { color: var(--muted); font-size: .95rem; }
 .close:hover { border-color: var(--pink); }
 
 
-/* ---------- Hover effects ---------- */
 .menu > li > a:not(.nav-cta) { position: relative; }
 .menu > li > a:not(.nav-cta)::after { content: ""; position: absolute; left: 0; bottom: 2px; height: 2px; width: 100%; background: var(--pink); transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
 .menu > li > a:not(.nav-cta):hover::after, .menu > li > a.active::after { transform: scaleX(1); }
@@ -263,13 +253,11 @@ footer li a:hover { transform: translateX(4px); }
 .close { transition: transform .2s, border-color .2s; }
 .close:hover { transform: rotate(90deg); }
 
-/* ---------- Slide-in on scroll ---------- */
 .js .reveal { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
 .js .reveal.from-left { transform: translateX(-70px); }
 .js .reveal.from-right { transform: translateX(70px); }
 .js .reveal.in { opacity: 1; transform: none; }
 
-/* ---------- Hero slider ---------- */
 .slider { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); aspect-ratio: 1 / 1; background: var(--panel-2); }
 .slides { display: flex; height: 100%; transition: transform .7s cubic-bezier(.65,0,.35,1); }
 .slide { flex: 0 0 100%; height: 100%; position: relative; margin: 0; }
@@ -283,7 +271,6 @@ footer li a:hover { transform: translateX(4px); }
 .dots button { width: 10px; height: 10px; border-radius: 99px; border: 0; background: rgba(255,255,255,.4); cursor: pointer; transition: width .25s, background .25s; padding: 0; }
 .dots button.on { width: 28px; background: var(--pink); }
 
-/* ---------- Sliding project row ---------- */
 .head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .arrows { display: flex; gap: 10px; }
 .track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 8px 2px 14px; }
@@ -325,11 +312,9 @@ footer li a:hover { transform: translateX(4px); }
   form .row { grid-template-columns: 1fr; }
 }
 
-/* Anti-spam field and form states */
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-msg.error { background: #3a1522; border-color: #a33a5a; color: #ffc0d0; }
 
-/* ---------- Creative Advertising brand ---------- */
 header::after { content: ""; display: block; height: 3px; background: linear-gradient(90deg, var(--cyan) 0 25%, var(--pink) 25% 50%, var(--yellow) 50% 75%, #2b2b33 75% 100%); }
 .grad { background: linear-gradient(90deg, var(--cyan), var(--pink) 55%, var(--yellow)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .t-cyan { --acc: var(--cyan); } .t-magenta { --acc: var(--pink); } .t-yellow { --acc: var(--yellow); } .t-white { --acc: #ffffff; }
@@ -339,16 +324,14 @@ header::after { content: ""; display: block; height: 3px; background: linear-gra
 .eyebrow { color: var(--yellow); }
 @media (max-width: 900px) { .logo img { height: 40px; } .hero .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
 
-/* ---------- Mobile-friendly improvements ---------- */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html, body { overflow-x: clip; }           /* no sideways scrolling, ever */
+html, body { overflow-x: clip; }
 .info-box dd, .info-box dt, .tile p, .work p, .prose p { overflow-wrap: anywhere; }
-input, select, textarea { font-size: 16px; } /* stops iPhone auto-zoom on focus */
+input, select, textarea { font-size: 16px; }
 .btn, .menu a, .menu .drop-btn, .burger, .close, .s-btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 header { padding-top: env(safe-area-inset-top); }
 footer { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
 
-/* Touch screens: no "stuck" hover effects, hover-only extras always visible */
 @media (hover: none) {
   .tile:hover, .work:hover, .card:hover, a.tile:hover, .btn:hover { transform: none; box-shadow: none; }
   .work:hover .thumb img, .photo:hover img, .card:hover .card-img img { transform: none; }
@@ -362,7 +345,6 @@ footer { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
   .menu a, .menu .drop-btn { padding: 13px 0; font-size: 1rem; }
   .submenu a { padding: 12px 12px; }
   .submenu a:hover { padding-left: 12px; }
-  /* scroll-in animation: only slide up on phones (side slides caused the sideways scroll) */
   .js .reveal.from-left, .js .reveal.from-right { transform: translateY(32px); }
   .js .reveal.in { transform: none; }
   section { padding: 52px 0; }
@@ -404,7 +386,6 @@ footer { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
 @media (max-width: 900px) { .burger { margin-left: auto; } }
 @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
 
-/* Full project photo viewer */
 .project-viewer { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.86); }
 .project-viewer[hidden] { display: none; }
 .project-viewer-panel { position: relative; width: min(100%, 1000px); max-height: 94vh; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #111116; box-shadow: 0 24px 80px rgba(0,0,0,.55); }
