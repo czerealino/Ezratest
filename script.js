@@ -509,13 +509,13 @@
     document.body.classList.remove("project-viewer-open");
     if (projectViewer.trigger) projectViewer.trigger.focus();
   }
+  function projectPageUrl(project) {
+    var key = project.id ? "id=" + encodeURIComponent(project.id) : "title=" + encodeURIComponent(project.title || "Project");
+    return "project.html?" + key;
+  }
   function workCard(p) {
-    var card = make("div", "work"), th = make("div", "thumb");
-    card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", "View project: " + (p.title || "Project"));
-    card.addEventListener("click", function () { openProjectViewer(p, card); });
-    card.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProjectViewer(p, card); }
-    });
+    var card = make("a", "work"), th = make("div", "thumb");
+    card.href = projectPageUrl(p); card.setAttribute("aria-label", "View project: " + (p.title || "Project"));
     var pictures = [p.image].concat(Array.isArray(p.images) ? p.images : []).filter(Boolean);
     if (pictures.length) {
       if (pictures.length > 1) th.classList.add("thumb-multiple");
@@ -567,10 +567,10 @@
         desc: card.querySelector(".info p") ? card.querySelector(".info p").textContent : "",
         images: []
       };
-      card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", "View project: " + project.title);
-      card.addEventListener("click", function () { openProjectViewer(project, card); });
+      card.tabIndex = 0; card.setAttribute("role", "link"); card.setAttribute("aria-label", "View project: " + project.title);
+      card.addEventListener("click", function () { window.location.href = projectPageUrl(project); });
       card.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProjectViewer(project, card); }
+        if (event.key === "Enter") { event.preventDefault(); window.location.href = projectPageUrl(project); }
       });
     });
   }

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project | Creative Advertising</title>
+  <meta name="description" content="View a project by Creative Advertising.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="images/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="logo"><img src="images/logo.png" width="545" height="256" alt="Creative Advertising: Your vision, our creation"></a>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
+      <nav aria-label="Main"><ul class="menu" id="menu">
+        <li><a href="index.html">Home</a></li><li><a href="about.html">About Us</a></li>
+        <li class="has-sub"><button class="drop-btn" type="button" aria-haspopup="true">Business Units &#9662;</button><ul class="submenu"><li><a href="ca.html">CA unit</a></li><li><a href="cw.html">CW unit</a></li><li><a href="cm.html">CM unit</a></li><li><a href="pters.html">PTERS unit</a></li></ul></li>
+        <li><a href="services.html">Services</a></li><li><a href="portfolio.html" class="active" aria-current="page">Portfolio</a></li>
+        <li><a href="contact.html">Contact Us</a></li><li><a class="btn nav-cta" href="contact.html" data-inquire data-unit="Request a quote">Get a Quote</a></li>
+      </ul></nav>
+    </div>
+  </header>
+  <main>
+    <div class="page-hero"><div class="container"><p class="crumbs"><a href="index.html">Home</a> / <a href="portfolio.html">Portfolio</a> / Project</p><h1 id="project-title-heading">Project</h1></div></div>
+    <section class="project-detail-section"><div class="container">
+      <a class="project-back" href="portfolio.html">← Back to portfolio</a>
+      <div class="project-detail" id="project-detail" aria-live="polite">
+        <div class="project-detail-gallery">
+          <div class="project-detail-image-wrap"><img id="project-detail-image" alt="" hidden>
+            <button class="project-detail-arrow previous" id="project-previous" type="button" aria-label="Previous project photo" hidden>‹</button>
+            <button class="project-detail-arrow next" id="project-next" type="button" aria-label="Next project photo" hidden>›</button>
+            <span class="project-detail-count" id="project-count" hidden></span>
+          </div>
+          <div class="project-detail-thumbnails" id="project-thumbnails" aria-label="Project photos"></div>
+        </div>
+        <div class="project-detail-copy"><span class="tag" id="project-tag"></span><h2 id="project-title"></h2><p id="project-description"></p></div>
+      </div>
+      <p class="note" id="project-not-found" hidden>This project could not be found. <a href="portfolio.html">Return to the portfolio.</a></p>
+    </div></section>
+  </main>
+  <footer><div class="container"><p>© Creative Advertising · <a href="portfolio.html">Portfolio</a> · <a href="contact.html">Contact Us</a></p></div></footer>
+  <script src="defaults.js"></script>
+  <script src="script.js"></script>
+  <script src="project-view.js"></script>
+</body>
+</html>
