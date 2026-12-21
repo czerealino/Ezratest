@@ -421,7 +421,9 @@
       var who = el("div");
       var name = el("strong", null, q.name);
       who.appendChild(name);
-      who.appendChild(el("span", "chip", UNIT_NAMES[q.unit] || q.unit));
+      var unitChip = el("span", "chip unit-chip", UNIT_NAMES[q.unit] || q.unit);
+      if (q.unit) unitChip.classList.add("unit-chip-" + String(q.unit).toLowerCase());
+      who.appendChild(unitChip);
       var status = q.status || "New";
       who.appendChild(el("span", "status-badge status-" + status.toLowerCase(), status));
       top.appendChild(who);
