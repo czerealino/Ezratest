@@ -434,7 +434,7 @@
       card.appendChild(meta);
       card.appendChild(el("div", "inq-msg", q.message));
       var row = el("div", "btn-row");
-      var reply = el("a", "btn small", "Reply in Gmail");
+      var reply = el("a", "btn small reply-gmail-btn", "Reply in Gmail");
       var replySubject = "Re: " + (UNIT_NAMES[q.unit] || q.unit) + " inquiry from " + q.name;
       var replyBody = "Hi " + q.name + ",\n\n\n\n" + "—\nYour original message:\n" + q.message;
       reply.href = "https://mail.google.com/mail/?view=cm&to=" + encodeURIComponent(q.email) +
