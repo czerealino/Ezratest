@@ -515,7 +515,7 @@
       ["desc", "Details", "textarea"], ["image", "Photo", "image"], ["points", "Highlights", "points"]
     ],
     projects: [
-      ["title", "Title", "text"], ["tag", "Label (for example the business unit)", "text"],
+      ["title", "Title", "text"], ["tag", "Label", "text"],
       ["desc", "Description", "textarea"], ["image", "Photo", "image"]
     ]
   };
@@ -668,16 +668,18 @@
       var head = el("div", "item-head");
       head.appendChild(el("strong", null, (idx + 1) + ". " + (item.title || "Untitled")));
       var tools = el("div", "item-tools");
-      [["↑", -1], ["↓", 1]].forEach(function (d) {
-        var b = el("button", null, d[0]); b.type = "button"; b.setAttribute("aria-label", d[1] < 0 ? "Move up" : "Move down");
-        b.addEventListener("click", function () {
-          var j = idx + d[1];
-          if (j < 0 || j >= items.length) return;
-          var t = items[idx]; items[idx] = items[j]; items[j] = t;
-          renderList(type);
+      if (type !== "projects") {
+        [["↑", -1], ["↓", 1]].forEach(function (d) {
+          var b = el("button", null, d[0]); b.type = "button"; b.setAttribute("aria-label", d[1] < 0 ? "Move up" : "Move down");
+          b.addEventListener("click", function () {
+            var j = idx + d[1];
+            if (j < 0 || j >= items.length) return;
+            var t = items[idx]; items[idx] = items[j]; items[j] = t;
+            renderList(type);
+          });
+          tools.appendChild(b);
         });
-        tools.appendChild(b);
-      });
+      }
       var rm = el("button", null, "Remove"); rm.type = "button";
       rm.addEventListener("click", function () {
         if (!confirm(type === "projects" ? "Delete this project from the website?" : "Remove this item? (It is only deleted for good after you click Save.)")) return;
