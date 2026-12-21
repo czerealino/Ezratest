@@ -35,8 +35,7 @@
     }).catch(function (error) {
       galleries.forEach(function (frame) {
         frame.setAttribute("aria-busy", "false"); frame.classList.remove("gallery-loading");
-        frame.textContent = "Photo gallery unavailable. Please try again later.";
-        frame.setAttribute("title", error.message || "Photo gallery unavailable.");
+        frame.textContent = "Photo gallery unavailable: " + (error.message || "Please try again later.");
         frame.hidden = false;
       });
     });
