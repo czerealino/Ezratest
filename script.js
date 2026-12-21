@@ -451,8 +451,71 @@
     if (txt != null) el.textContent = txt;
     return el;
   }
+  var projectViewer = null;
+  function openProjectViewer(project, trigger) {
+    if (!projectViewer) {
+      var overlay = make("div", "project-viewer");
+      overlay.hidden = true; overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.setAttribute("aria-label", "Project photo viewer"); overlay.tabIndex = -1;
+      var panel = make("div", "project-viewer-panel");
+      var close = make("button", "project-viewer-close", "×"); close.type = "button"; close.setAttribute("aria-label", "Close project viewer");
+      var image = document.createElement("img"); image.className = "project-viewer-image";
+      var previous = make("button", "project-viewer-arrow project-viewer-previous", "‹"); previous.type = "button"; previous.setAttribute("aria-label", "Previous project photo");
+      var next = make("button", "project-viewer-arrow project-viewer-next", "›"); next.type = "button"; next.setAttribute("aria-label", "Next project photo");
+      var count = make("span", "project-viewer-count");
+      var details = make("div", "project-viewer-details");
+      var tag = make("span", "tag"); var title = make("h2"); var desc = make("p");
+      details.appendChild(tag); details.appendChild(title); details.appendChild(desc);
+      panel.appendChild(close); panel.appendChild(image); panel.appendChild(previous); panel.appendChild(next); panel.appendChild(count); panel.appendChild(details); overlay.appendChild(panel); document.body.appendChild(overlay);
+      projectViewer = { overlay: overlay, image: image, previous: previous, next: next, count: count, tag: tag, title: title, desc: desc, close: close, photos: [], index: 0, trigger: null };
+      close.addEventListener("click", closeProjectViewer);
+      previous.addEventListener("click", function () { moveProjectPhoto(-1); });
+      next.addEventListener("click", function () { moveProjectPhoto(1); });
+      overlay.addEventListener("click", function (event) { if (event.target === overlay) closeProjectViewer(); });
+      document.addEventListener("keydown", function (event) {
+        if (!projectViewer || projectViewer.overlay.hidden) return;
+        if (event.key === "Escape") closeProjectViewer();
+        else if (event.key === "ArrowLeft") moveProjectPhoto(-1);
+        else if (event.key === "ArrowRight") moveProjectPhoto(1);
+      });
+    }
+    projectViewer.trigger = trigger;
+    projectViewer.photos = [project.image].concat(Array.isArray(project.images) ? project.images : []).filter(Boolean);
+    projectViewer.index = 0;
+    projectViewer.tag.textContent = project.tag || "Project";
+    projectViewer.title.textContent = project.title || "Project";
+    projectViewer.desc.textContent = project.desc || "";
+    projectViewer.previous.hidden = projectViewer.photos.length < 2;
+    projectViewer.next.hidden = projectViewer.photos.length < 2;
+    projectViewer.overlay.hidden = false;
+    document.body.classList.add("project-viewer-open");
+    updateProjectViewer();
+    projectViewer.close.focus();
+  }
+  function updateProjectViewer() {
+    if (!projectViewer || !projectViewer.photos.length) return;
+    projectViewer.image.src = projectViewer.photos[projectViewer.index];
+    projectViewer.image.alt = projectViewer.title.textContent + " photo " + (projectViewer.index + 1);
+    projectViewer.count.textContent = (projectViewer.index + 1) + " / " + projectViewer.photos.length;
+    projectViewer.count.hidden = projectViewer.photos.length < 2;
+  }
+  function moveProjectPhoto(step) {
+    if (!projectViewer || !projectViewer.photos.length) return;
+    projectViewer.index = (projectViewer.index + step + projectViewer.photos.length) % projectViewer.photos.length;
+    updateProjectViewer();
+  }
+  function closeProjectViewer() {
+    if (!projectViewer) return;
+    projectViewer.overlay.hidden = true;
+    document.body.classList.remove("project-viewer-open");
+    if (projectViewer.trigger) projectViewer.trigger.focus();
+  }
   function workCard(p) {
     var card = make("div", "work"), th = make("div", "thumb");
+    card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", "View project: " + (p.title || "Project"));
+    card.addEventListener("click", function () { openProjectViewer(p, card); });
+    card.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProjectViewer(p, card); }
+    });
     var pictures = [p.image].concat(Array.isArray(p.images) ? p.images : []).filter(Boolean);
     if (pictures.length) {
       if (pictures.length > 1) th.classList.add("thumb-multiple");
@@ -493,11 +556,29 @@
     if (!items.length) { container.appendChild(make("p", "note", emptyText)); return; }
     items.forEach(function (p) { container.appendChild(builder(p)); });
   }
+  function bindStaticProjectCards(container) {
+    if (!container) return;
+    container.querySelectorAll(".work").forEach(function (card) {
+      var image = card.querySelector(".thumb img");
+      var project = {
+        image: image ? image.getAttribute("src") : "",
+        tag: card.querySelector(".tag") ? card.querySelector(".tag").textContent : "Project",
+        title: card.querySelector("h3") ? card.querySelector("h3").textContent : "Project",
+        desc: card.querySelector(".info p") ? card.querySelector(".info p").textContent : "",
+        images: []
+      };
+      card.tabIndex = 0; card.setAttribute("role", "button"); card.setAttribute("aria-label", "View project: " + project.title);
+      card.addEventListener("click", function () { openProjectViewer(project, card); });
+      card.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openProjectViewer(project, card); }
+      });
+    });
+  }
   var projGrid = document.getElementById("project-grid");
   var homeProj = document.getElementById("home-projects");
   if (projGrid || homeProj) {
     loadContent("projects").then(function (items) {
-      if (!items) return;
+      if (!items) { bindStaticProjectCards(projGrid); bindStaticProjectCards(homeProj); return; }
       if (projGrid) fill(projGrid, items, workCard, "Projects coming soon.");
       if (homeProj) fill(homeProj, items, workCard, "Projects coming soon.");
     });

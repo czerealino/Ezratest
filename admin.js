@@ -681,6 +681,7 @@
         });
       }
       var rm = el("button", null, "Remove"); rm.type = "button";
+      if (type === "projects") rm.classList.add("project-remove-button");
       rm.addEventListener("click", function () {
         if (!confirm(type === "projects" ? "Delete this project from the website?" : "Remove this item? (It is only deleted for good after you click Save.)")) return;
         items.splice(idx, 1); renderList(type);
