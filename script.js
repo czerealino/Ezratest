@@ -47,18 +47,17 @@
       slide.appendChild(img); track.appendChild(slide);
     });
     viewport.appendChild(track);
+    viewport.appendChild(counter);
     slider.appendChild(viewport);
 
-    var controls = null;
     var dots = [];
-    slider.appendChild(counter);
     if (count > 1) {
-      controls = document.createElement("div"); controls.className = "unit-slider-controls";
+      var controls = document.createElement("div"); controls.className = "unit-slider-controls";
       var previous = document.createElement("button"); previous.type = "button";
       previous.className = "unit-slider-arrow unit-slider-previous"; previous.setAttribute("aria-label", "Previous photo"); previous.textContent = "‹";
       var next = document.createElement("button"); next.type = "button";
       next.className = "unit-slider-arrow unit-slider-next"; next.setAttribute("aria-label", "Next photo"); next.textContent = "›";
-      controls.appendChild(previous); controls.appendChild(next); slider.appendChild(controls);
+      controls.appendChild(previous); controls.appendChild(next); viewport.appendChild(controls);
       var dotList = document.createElement("div"); dotList.className = "unit-slider-dots";
       dotList.setAttribute("role", "group"); dotList.setAttribute("aria-label", "Choose a photo");
       items.forEach(function (_, i) {
@@ -67,7 +66,7 @@
         dot.addEventListener("click", function () { show(i); });
         dotList.appendChild(dot); dots.push(dot);
       });
-      slider.appendChild(dotList);
+      viewport.appendChild(dotList);
       previous.addEventListener("click", function () { show(index - 1); });
       next.addEventListener("click", function () { show(index + 1); });
       slider.addEventListener("keydown", function (event) {
@@ -87,8 +86,9 @@
 
     function show(nextIndex) {
       index = (nextIndex + count) % count;
-      track.style.transform = "translateX(" + (-index * 100 / count) + "%)";
+      track.style.transform = "translateX(" + (-index * 100) + "%)";
       counter.textContent = (index + 1) + " / " + count;
+      Array.prototype.forEach.call(track.children, function (slide, i) { slide.setAttribute("aria-hidden", i === index ? "false" : "true"); });
       dots.forEach(function (dot, i) { dot.setAttribute("aria-current", i === index ? "true" : "false"); });
     }
     function syncAutoplay() {
@@ -105,7 +105,7 @@
       if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener("change", syncAutoplay);
       else if (reduceMotion && reduceMotion.addListener) reduceMotion.addListener(syncAutoplay);
       show(0); syncAutoplay();
-    } else { counter.textContent = "1 / 1"; }
+    } else { show(0); }
     frame.appendChild(slider);
     frame.hidden = false;
   }
