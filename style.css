@@ -32,6 +32,10 @@ header { position: sticky; top: 0; z-index: 30; background: rgba(0,0,0,.96); bac
 .has-sub:hover .submenu, .has-sub:focus-within .submenu { display: block; }
 .submenu a { display: block; padding: 9px 12px; border-radius: 8px; }
 .submenu a:hover { background: var(--panel-2); }
+.submenu a[href="ca.html"]:hover, .submenu a[href="ca.html"]:focus-visible { color: #fff; background: #087cc1; }
+.submenu a[href="cw.html"]:hover, .submenu a[href="cw.html"]:focus-visible { color: #fff; background: var(--pink); }
+.submenu a[href="cm.html"]:hover, .submenu a[href="cm.html"]:focus-visible { color: #17120a; background: #f1c40f; }
+.submenu a[href="pters.html"]:hover, .submenu a[href="pters.html"]:focus-visible { color: #fff; background: #000; box-shadow: inset 0 0 0 1px #777; }
 .menu a.nav-cta { background: var(--pink); border: 2px solid var(--pink); color: #fff; padding: 9px 18px; border-radius: 10px; font-size: .9rem; width: auto; }
 .menu a.nav-cta:hover { background: #c9206a; border-color: #c9206a; color: #fff; }
 .burger { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; width: 42px; height: 40px; font-size: 1.3rem; cursor: pointer; }
