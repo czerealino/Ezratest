@@ -13,12 +13,18 @@
       galleries.forEach(function (frame) {
         var unit = frame.getAttribute("data-unit-gallery");
         var items = j.items.filter(function (photo) { return photo.unit === unit; });
-        if (!items.length) { frame.hidden = true; return; }
+        if (!items.length) {
+          frame.hidden = true;
+          if (frame.parentElement) frame.parentElement.classList.add("unit-about-empty");
+          return;
+        }
+        if (frame.parentElement) frame.parentElement.classList.remove("unit-about-empty");
         initUnitPhotoSlider(frame, unit, items);
       });
     }).catch(function () {
       galleries.forEach(function (frame) {
         frame.hidden = true;
+        if (frame.parentElement) frame.parentElement.classList.add("unit-about-empty");
       });
     });
   }
