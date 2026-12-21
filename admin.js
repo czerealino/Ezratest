@@ -582,14 +582,15 @@
       previewFrame.classList.toggle("has-preview", !!item.image);
       if (item.image) preview.src = item.image;
     }
-    sel.addEventListener("change", function () {
-      if (sel.value === "__custom") { url.hidden = false; item.image = url.value; }
-      else { url.hidden = true; item.image = sel.value; }
-      updatePreview();
-      if (allowUpload) updateImageButtons();
-    });
-    url.addEventListener("input", function () { item.image = url.value; updatePreview(); if (allowUpload) updateImageButtons(); });
-    wrap.appendChild(sel); wrap.appendChild(url);
+    if (!allowUpload) {
+      sel.addEventListener("change", function () {
+        if (sel.value === "__custom") { url.hidden = false; item.image = url.value; }
+        else { url.hidden = true; item.image = sel.value; }
+        updatePreview();
+      });
+      url.addEventListener("input", function () { item.image = url.value; updatePreview(); });
+      wrap.appendChild(sel); wrap.appendChild(url);
+    }
     if (allowUpload) {
       var tools = el("div", "project-image-tools");
       var upload = el("button", "btn small project-image-upload", "Upload picture"); upload.type = "button";
@@ -616,7 +617,7 @@
       }
       removePicture.addEventListener("click", function () {
         if (!item.image) return;
-        item.image = ""; sel.value = "__custom"; url.value = ""; url.hidden = true; updatePreview(); updateImageButtons();
+        item.image = ""; updatePreview(); updateImageButtons();
         status.textContent = "Picture removed from this draft. Click Save project to publish."; status.className = "hint project-image-status success";
       });
       upload.addEventListener("click", function () { file.click(); });
@@ -634,7 +635,7 @@
           return api({ action: "upload_project_photo", mime: chosen.type, name: chosen.name, data: dataUrl.split(",")[1] || "" });
         }).then(function (res) {
           if (res.status !== 200) throw new Error(res.body.error || "Could not upload this picture.");
-          item.image = res.body.image; sel.value = "__custom"; url.value = item.image; url.hidden = false; updatePreview();
+          item.image = res.body.image; updatePreview();
           status.textContent = "Picture uploaded to this draft. Click Save project to publish it."; status.className = "hint project-image-status success";
           updateImageButtons();
         }).catch(function (error) {
