@@ -311,7 +311,9 @@
   function inquiryDateInManila(value) {
     if (!value) return "";
     var date = new Date(value);
-    return isNaN(date.getTime()) ? "" : date.toLocaleString("en-PH", { timeZone: "Asia/Manila" });
+    return isNaN(date.getTime()) ? "" : date.toLocaleString("en-PH", {
+      timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    });
   }
   function renderInquiries() {
     $("count").textContent = inquiries.length;
