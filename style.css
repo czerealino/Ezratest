@@ -30,12 +30,16 @@ header { position: sticky; top: 0; z-index: 30; background: rgba(0,0,0,.96); bac
 
 .submenu { display: none; position: absolute; top: 100%; left: -14px; min-width: 210px; padding: 8px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
 .has-sub:hover .submenu, .has-sub:focus-within .submenu { display: block; }
-.submenu a { display: block; padding: 9px 12px; border-radius: 8px; }
+.submenu a { display: block; padding: 9px 12px; border: 1px solid transparent; border-radius: 8px; transition: color .15s, background .15s, border-color .15s, padding-left .15s; }
 .submenu a:hover { background: var(--panel-2); }
-.submenu a[href="ca.html"]:hover, .submenu a[href="ca.html"]:focus-visible { color: #fff; background: #087cc1; }
-.submenu a[href="cw.html"]:hover, .submenu a[href="cw.html"]:focus-visible { color: #fff; background: var(--pink); }
-.submenu a[href="cm.html"]:hover, .submenu a[href="cm.html"]:focus-visible { color: #17120a; background: #f1c40f; }
-.submenu a[href="pters.html"]:hover, .submenu a[href="pters.html"]:focus-visible { color: #fff; background: #000; box-shadow: inset 0 0 0 1px #777; }
+.submenu a[href="ca.html"] { color: #dff4ff; background: #0b4262; border-color: #168fd0; }
+.submenu a[href="cw.html"] { color: #fff0f6; background: #65203e; border-color: #ef3d83; }
+.submenu a[href="cm.html"] { color: #211900; background: #f1c40f; border-color: #e4b600; }
+.submenu a[href="pters.html"] { color: #fff; background: #050505; border-color: #777; }
+.submenu a[href="ca.html"]:hover, .submenu a[href="ca.html"]:focus-visible { color: #fff; background: #087cc1; border-color: #5bc6f6; }
+.submenu a[href="cw.html"]:hover, .submenu a[href="cw.html"]:focus-visible { color: #fff; background: var(--pink); border-color: #ff79ad; }
+.submenu a[href="cm.html"]:hover, .submenu a[href="cm.html"]:focus-visible { color: #17120a; background: #ffda30; border-color: #ffe878; }
+.submenu a[href="pters.html"]:hover, .submenu a[href="pters.html"]:focus-visible { color: #fff; background: #171717; border-color: #aaa; }
 .menu a.nav-cta { background: var(--pink); border: 2px solid var(--pink); color: #fff; padding: 9px 18px; border-radius: 10px; font-size: .9rem; width: auto; }
 .menu a.nav-cta:hover { background: #c9206a; border-color: #c9206a; color: #fff; }
 .burger { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 8px; width: 42px; height: 40px; font-size: 1.3rem; cursor: pointer; }
