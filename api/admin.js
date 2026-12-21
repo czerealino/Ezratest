@@ -57,9 +57,14 @@ module.exports = async (req, res) => {
       if (!["New", "Replied", "Done"].includes(status)) return u.send(res, 400, { error: "Invalid inquiry status." });
       const script = "local rows = redis.call('LRANGE', KEYS[1], 0, 999) " +
         "for i, raw in ipairs(rows) do local ok, item = pcall(cjson.decode, raw) " +
-        "if ok and item.id == ARGV[1] then item.status = ARGV[2] " +
+        "if ok and item.id == ARGV[1] then local current = item.status or 'New' " +
+        "if current == 'Done' and ARGV[2] ~= 'Done' then return -1 end " +
+        "if current == 'Replied' and ARGV[2] == 'New' then return -2 end " +
+        "item.status = ARGV[2] " +
         "redis.call('LSET', KEYS[1], i - 1, cjson.encode(item)); return 1 end end return 0";
       const updated = await db.cmd(["EVAL", script, 1, "ezra:inquiries", id, status]);
+      if (updated === -1) return u.send(res, 400, { error: "Done inquiries are final and cannot be changed." });
+      if (updated === -2) return u.send(res, 400, { error: "A Replied inquiry can only stay Replied or be marked Done." });
       if (!updated) return u.send(res, 404, { error: "Inquiry not found." });
       return u.send(res, 200, { ok: true, status });
     }

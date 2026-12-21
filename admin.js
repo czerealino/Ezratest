@@ -308,6 +308,11 @@
       renderInquiries();
     });
   }
+  function inquiryDateInManila(value) {
+    if (!value) return "";
+    var date = new Date(value);
+    return isNaN(date.getTime()) ? "" : date.toLocaleString("en-PH", { timeZone: "Asia/Manila" });
+  }
   function renderInquiries() {
     $("count").textContent = inquiries.length;
     var box = $("inq-list");
@@ -335,7 +340,7 @@
       var status = q.status || "New";
       who.appendChild(el("span", "status-badge status-" + status.toLowerCase(), status));
       top.appendChild(who);
-      top.appendChild(el("div", "inq-meta", new Date(q.createdAt).toLocaleString()));
+      top.appendChild(el("div", "inq-meta", inquiryDateInManila(q.createdAt)));
       card.appendChild(top);
       var meta = el("div", "inq-meta");
       meta.appendChild(document.createTextNode(q.email + (q.phone ? "  ·  " + q.phone : "")));
@@ -350,7 +355,7 @@
       reply.target = "_blank";
       reply.rel = "noopener noreferrer";
       reply.addEventListener("click", function () {
-        if (q.status === "Replied") return;
+        if ((q.status || "New") !== "New") return;
         saveInquiryStatus(q, "Replied").catch(function (error) {
           setStatus($("inq-status"), error.message || "Could not save reply status.", "bad");
         });
@@ -358,10 +363,13 @@
       var stateWrap = el("label", "inq-state");
       stateWrap.appendChild(el("span", "inq-meta", "Status"));
       var stateSelect = el("select");
-      ["New", "Replied", "Done"].forEach(function (value) {
+      var allowedStatuses = status === "New" ? ["New", "Replied", "Done"] :
+        (status === "Replied" ? ["Replied", "Done"] : ["Done"]);
+      allowedStatuses.forEach(function (value) {
         var option = el("option", null, value); option.value = value; stateSelect.appendChild(option);
       });
       stateSelect.value = status;
+      stateSelect.disabled = status === "Done";
       stateSelect.setAttribute("aria-label", "Inquiry status for " + q.name);
       stateSelect.addEventListener("change", function () {
         stateSelect.disabled = true;
@@ -398,7 +406,7 @@
     }
     var rows = [["date", "name", "email", "phone", "unit", "message", "status"]];
     inquiries.forEach(function (q) {
-      rows.push([q.createdAt || "", q.name, q.email, q.phone, q.unit, q.message, q.status || "New"]);
+      rows.push([inquiryDateInManila(q.createdAt), q.name, q.email, q.phone, q.unit, q.message, q.status || "New"]);
     });
     var blob = new Blob(["\uFEFF" + rows.map(function (row) { return row.map(csv).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
     var url = URL.createObjectURL(blob);
