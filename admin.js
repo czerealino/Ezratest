@@ -770,8 +770,11 @@
         return;
       }
       if (state[t].length >= 24) { setStatus($("st-" + t), "Maximum 24 items.", "bad"); return; }
-      state[t].push(BLANK[t]());
-      if (t === "projects") state[t][state[t].length - 1].id = "draft-project-" + Date.now();
+      var newItem = BLANK[t]();
+      if (t === "projects") {
+        newItem.id = "draft-project-" + Date.now();
+        state[t].unshift(newItem);
+      } else state[t].push(newItem);
       renderList(t);
       if (t === "projects") {
         setStatus($("st-projects"), "Draft added. It will appear on the website after you click Save project.");
