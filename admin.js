@@ -561,6 +561,7 @@
     var preview = allowUpload ? el("img", "project-image-feature-image") : null;
     var previewFrame = allowUpload ? el("div", "project-image-feature-preview photo-feature-preview") : null;
     var previewEmpty = allowUpload ? el("div", "photo-feature-empty") : null;
+    var previewTag = allowUpload ? el("span", "project-image-feature-tag") : null;
     if (allowUpload) {
       previewEmpty.setAttribute("aria-hidden", "true");
       var previewIcon = el("span", "photo-feature-icon");
@@ -570,11 +571,14 @@
       previewEmpty.appendChild(el("small", null, "Select or upload a photo to preview it here."));
       previewFrame.appendChild(previewEmpty);
       previewFrame.appendChild(preview);
+      previewFrame.appendChild(previewTag);
     }
     function updatePreview() {
       if (!preview) return;
       preview.hidden = !item.image;
       previewEmpty.hidden = !!item.image;
+      previewTag.hidden = !item.image;
+      previewTag.textContent = item.tag || "Project photo";
       previewFrame.classList.toggle("has-preview", !!item.image);
       if (item.image) preview.src = item.image;
     }
@@ -741,6 +745,10 @@
           node.addEventListener("input", function () {
             item[k] = kind === "number" ? Number(node.value) : node.value;
             if (k === "title") head.firstChild.textContent = (idx + 1) + ". " + (node.value || "Untitled");
+            if (k === "tag") {
+              var photoTag = card.querySelector(".project-image-feature-tag");
+              if (photoTag) photoTag.textContent = node.value || "Project photo";
+            }
           });
         }
         var hint = kind === "points" ? "One short point per line, for example: 3D concept renders" : null;
