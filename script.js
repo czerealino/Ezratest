@@ -1,22 +1,46 @@
 (function () {
 
   /* ---------- Public, read-only business unit photos ---------- */
-  if (document.querySelector("[data-unit-gallery]")) fetch("/api/photos", { headers: { Accept: "application/json" } })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  if (document.querySelector("[data-unit-gallery]")) {
+    var galleries = document.querySelectorAll("[data-unit-gallery]");
+    galleries.forEach(function (frame) {
+      frame.hidden = false;
+      frame.setAttribute("aria-live", "polite");
+      frame.setAttribute("aria-busy", "true");
+      frame.textContent = "Loading photos…";
+      frame.classList.add("gallery-loading");
+    });
+    fetch("/api/photos", { headers: { Accept: "application/json" }, cache: "no-store" })
+    .then(function (r) {
+      if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || "Photo gallery is temporarily unavailable."); });
+      return r.json();
+    })
     .then(function (j) {
-      if (!j || !Array.isArray(j.items)) return;
-      document.querySelectorAll("[data-unit-gallery]").forEach(function (frame) {
+      if (!j || !Array.isArray(j.items)) throw new Error("Photo gallery returned an invalid response.");
+      galleries.forEach(function (frame) {
         var unit = frame.getAttribute("data-unit-gallery");
         var items = j.items.filter(function (photo) { return photo.unit === unit; });
-        if (!items.length) return;
+        frame.setAttribute("aria-busy", "false");
+        frame.classList.remove("gallery-loading");
+        frame.textContent = "";
+        if (!items.length) { frame.hidden = true; return; }
+        var heading = document.createElement("h2"); heading.className = "unit-gallery-title"; heading.textContent = "Photo Gallery";
         var grid = document.createElement("div"); grid.className = "unit-photo-grid";
         items.forEach(function (photo) {
           var img = document.createElement("img"); img.src = "/api/photos?id=" + encodeURIComponent(photo.id);
           img.alt = photo.name || unit + " Business Unit photo"; img.loading = "lazy"; grid.appendChild(img);
         });
-        frame.appendChild(grid); frame.hidden = false;
+        frame.appendChild(heading); frame.appendChild(grid); frame.hidden = false;
       });
-    }).catch(function () {});
+    }).catch(function (error) {
+      galleries.forEach(function (frame) {
+        frame.setAttribute("aria-busy", "false"); frame.classList.remove("gallery-loading");
+        frame.textContent = "Photo gallery unavailable. Please try again later.";
+        frame.setAttribute("title", error.message || "Photo gallery unavailable.");
+        frame.hidden = false;
+      });
+    });
+  }
 
   /* ---------- Mobile menu ---------- */
   var burger = document.getElementById("burger");
