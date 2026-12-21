@@ -109,9 +109,12 @@
     var select = $("photo-unit"), trigger = $("photo-unit-trigger"), menu = $("photo-unit-menu");
     var selected = select.value;
     $("photo-unit-trigger-value").textContent = selected;
+    trigger.classList.remove("photo-unit-trigger-ca", "photo-unit-trigger-cw", "photo-unit-trigger-cm", "photo-unit-trigger-pters");
+    trigger.classList.add("photo-unit-trigger-" + selected.toLowerCase());
     menu.innerHTML = "";
     ["CA", "CW", "CM", "PTERS"].forEach(function (unit) {
       var option = el("div", "photo-unit-option"); option.setAttribute("role", "option");
+      option.classList.add("photo-unit-option-" + unit.toLowerCase());
       option.setAttribute("aria-selected", selected === unit ? "true" : "false"); option.tabIndex = -1;
       option.appendChild(el("span", "photo-unit-option-code", unit));
       option.appendChild(el("span", "photo-unit-option-count", String(counts[unit] || 0)));
@@ -658,6 +661,15 @@
     return ta;
   }
 
+  function applyProjectUnitColors(card, tag) {
+    var text = String(tag || "").toLowerCase();
+    var unit = /(^|[^a-z])ca([^a-z]|$)/.test(text) ? "ca" : /(^|[^a-z])cw([^a-z]|$)/.test(text) ? "cw" : /(^|[^a-z])cm([^a-z]|$)/.test(text) ? "cm" : /(^|[^a-z])pters([^a-z]|$)/.test(text) ? "pters" : "";
+    card.querySelectorAll(".project-unit-action").forEach(function (button) {
+      button.classList.remove("project-unit-ca", "project-unit-cw", "project-unit-cm", "project-unit-pters");
+      if (unit) button.classList.add("project-unit-" + unit);
+    });
+  }
+
   function renderList(type) {
     var box = $("list-" + type);
     box.innerHTML = "";
@@ -681,7 +693,7 @@
         });
       }
       var rm = el("button", null, "Remove"); rm.type = "button";
-      if (type === "projects") rm.classList.add("project-remove-button");
+      if (type === "projects") rm.classList.add("project-remove-button", "project-unit-action");
       rm.addEventListener("click", function () {
         if (!confirm(type === "projects" ? "Delete this project from the website?" : "Remove this item? (It is only deleted for good after you click Save.)")) return;
         items.splice(idx, 1); renderList(type);
@@ -700,7 +712,7 @@
       });
       tools.appendChild(rm);
       if (type === "projects") {
-        var saveProject = el("button", "btn small project-save-button", "Save project"); saveProject.type = "button";
+        var saveProject = el("button", "btn small project-save-button project-unit-action", "Save project"); saveProject.type = "button";
         saveProject.addEventListener("click", function () {
           var nextPublished = copy(publishedProjects || []);
           var publishedIndex = nextPublished.findIndex(function (project) { return project.id === item.id; });
@@ -752,6 +764,7 @@
             if (k === "tag") {
               var photoTag = card.querySelector(".project-image-feature-tag");
               if (photoTag) photoTag.textContent = node.value || "Project photo";
+              if (type === "projects") applyProjectUnitColors(card, node.value);
             }
           });
         }
@@ -763,6 +776,7 @@
       card.appendChild(two);
       rest.forEach(function (n) { card.appendChild(n); });
       box.appendChild(card);
+      if (type === "projects") applyProjectUnitColors(card, item.tag);
     });
   }
 
