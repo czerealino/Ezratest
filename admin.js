@@ -696,15 +696,27 @@
         saveProject.addEventListener("click", function () {
           var nextPublished = copy(publishedProjects || []);
           var publishedIndex = nextPublished.findIndex(function (project) { return project.id === item.id; });
-          if (publishedIndex < 0) nextPublished.push(copy(item));
-          else nextPublished[publishedIndex] = copy(item);
+          if (publishedIndex < 0) nextPublished.unshift(copy(item));
+          else {
+            var prior = nextPublished[publishedIndex];
+            var pictureChanged = prior.image !== item.image || JSON.stringify(prior.images || []) !== JSON.stringify(item.images || []);
+            if (pictureChanged) {
+              nextPublished.splice(publishedIndex, 1);
+              nextPublished.unshift(copy(item));
+            } else nextPublished[publishedIndex] = copy(item);
+          }
           saveProject.disabled = true;
           setStatus($("st-projects"), "Saving project…");
           api({ action: "save_content", type: "projects", items: nextPublished }).then(function (res) {
             if (res.status !== 200) throw new Error(res.body.error || "Could not save this project.");
             publishedProjects = res.body.items;
-            var saved = publishedProjects.find(function (project) { return project.id === item.id; });
-            if (saved) state.projects[idx] = saved;
+            var currentProjects = state.projects.slice();
+            state.projects = publishedProjects.map(function (project) {
+              return currentProjects.find(function (current) { return current.id === project.id; }) || project;
+            });
+            currentProjects.forEach(function (current) {
+              if (!publishedProjects.some(function (project) { return project.id === current.id; })) state.projects.push(current);
+            });
             setStatus($("st-projects"), "Project saved and published on the website.", "ok");
             renderList("projects");
           }).catch(function (error) {

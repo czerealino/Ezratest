@@ -61,8 +61,8 @@
     .project-image-status.success { color: #8be3b0; }
     .project-image-status.bad { color: #ff9caf; }
     .project-image-preview { display: block; width: min(100%, 280px); height: auto; aspect-ratio: 16 / 10; margin-top: 12px; object-fit: cover; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
-    .project-image-feature-preview { width: min(100%, 640px); aspect-ratio: 16 / 10; max-height: 360px; margin-top: 12px; }
-    .project-image-feature-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .project-image-feature-preview { width: min(100%, 320px); aspect-ratio: 4 / 3; max-height: 240px; margin-top: 12px; background: #101014; }
+    .project-image-feature-preview > .project-image-feature-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .project-image-feature-preview .photo-feature-empty[hidden], .project-image-feature-image[hidden] { display: none; }
     .project-image-extra-previews { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
     .project-image-extra { display: grid; justify-items: start; gap: 8px; }
