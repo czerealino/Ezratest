@@ -85,7 +85,8 @@
       var t = b.getAttribute("data-tab");
       document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
       ["inquiries", "photos", "services", "projects"].forEach(function (n) { $("panel-" + n).hidden = n !== t; });
-      if (t === "photos" && !loaded[t]) loadPhotos();
+      if (t === "inquiries") loadInquiries();
+      else if (t === "photos" && !loaded[t]) loadPhotos();
       else if (t !== "inquiries" && t !== "photos" && !loaded[t]) loadContent(t);
     });
   });
@@ -393,6 +394,9 @@
       renderInquiries();
     }).catch(function () { setStatus($("inq-status"), ""); });
   }
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !$("panel-inquiries").hidden) loadInquiries();
+  });
   function saveInquiryStatus(q, status) {
     return api({ action: "update_inquiry_status", id: q.id, status: status }).then(function (res) {
       if (res.status !== 200) throw new Error(res.body.error || "Could not update status.");
@@ -416,7 +420,7 @@
     var filter = $("inq-filter").value;
     var items = inquiries.filter(function (q) {
       var matchesStatus = filter === "All" || (q.status || "New") === filter;
-      var searchable = [q.name, q.email, q.phone, q.message].join(" ").toLowerCase();
+      var searchable = [q.name, q.email, q.phone, q.unit, q.message].join(" ").toLowerCase();
       return matchesStatus && (!term || searchable.indexOf(term) >= 0);
     });
     if (!items.length) {
@@ -503,7 +507,7 @@
     });
   }
   $("inq-search").addEventListener("input", renderInquiries);
-  $("inq-filter").addEventListener("change", renderInquiries);
+  $("inq-filter").addEventListener("change", loadInquiries);
   $("export-csv").addEventListener("click", function () {
     function csv(value) {
       var text = String(value == null ? "" : value);
