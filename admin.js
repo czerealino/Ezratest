@@ -435,7 +435,7 @@
     });
     if (!items.length) {
       box.appendChild(el("div", "empty", inquiries.length
-        ? "No inquiries match your search and status filter."
+        ? "No inquiries match these filters. Choose All statuses to see new inquiries."
         : "No inquiries yet. New messages from your website forms will appear here."));
       return;
     }
