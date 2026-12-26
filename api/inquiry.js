@@ -40,12 +40,10 @@ function sendNotification(record) {
   });
 }
 
-// Public: saves an inquiry from the website forms.
 module.exports = async (req, res) => {
   if (req.method !== "POST") return u.send(res, 405, { error: "Method not allowed" });
   const b = u.parseBody(req);
 
-  // Hidden "website" field: real visitors leave it empty, bots fill it in.
   if (b.website) return u.send(res, 200, { ok: true });
 
   const name = u.text(b.name, 100);
@@ -61,7 +59,6 @@ module.exports = async (req, res) => {
   if (!db.configured()) return u.send(res, 503, { error: "Database not connected" });
 
   try {
-    // Simple rate limit: 5 inquiries per hour per visitor.
     const key = "ezra:rl:inq:" + u.ipOf(req);
     const n = await db.cmd(["INCR", key]);
     if (n === 1) await db.cmd(["EXPIRE", key, 3600]);
