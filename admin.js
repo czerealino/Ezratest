@@ -24,10 +24,20 @@
   function copy(x) { return JSON.parse(JSON.stringify(x)); }
 
   function api(body) {
-    return fetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-admin-password": pw },
-      body: JSON.stringify(body)
+    var request;
+    try {
+      request = fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-password": pw },
+        body: JSON.stringify(body)
+      });
+    } catch (error) {
+      console.error("Admin API request could not start:", error);
+      return Promise.reject(error);
+    }
+    return request.catch(function (error) {
+      console.error("Admin API request failed:", error);
+      throw error;
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
     });
