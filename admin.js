@@ -391,7 +391,7 @@
       setStatus($("inq-status"), "");
       inquiries = (res.body.items || []).map(function (q) { if (!q.status) q.status = "New"; return q; });
       renderInquiries();
-    }).catch(function () { setStatus($("inq-status"), "Could not reach the server.", "bad"); });
+    }).catch(function () { setStatus($("inq-status"), ""); });
   }
   function saveInquiryStatus(q, status) {
     return api({ action: "update_inquiry_status", id: q.id, status: status }).then(function (res) {
