@@ -446,7 +446,7 @@
       var name = el("strong", null, q.name);
       who.appendChild(name);
       var unitChip = el("span", "chip unit-chip", UNIT_NAMES[q.unit] || q.unit);
-      if (q.unit) unitChip.classList.add("unit-chip-" + String(q.unit).toLowerCase());
+      if (q.unit) unitChip.classList.add("unit-chip-" + String(q.unit).toLowerCase().replace(/[^a-z0-9_-]+/g, "-"));
       who.appendChild(unitChip);
       var status = q.status || "New";
       who.appendChild(el("span", "status-badge status-" + status.toLowerCase(), status));
