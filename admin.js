@@ -390,9 +390,17 @@
     api({ action: "inquiries" }).then(function (res) {
       if (res.status !== 200) { setStatus($("inq-status"), res.body.error || "Could not load.", "bad"); return; }
       setStatus($("inq-status"), "");
-      inquiries = (res.body.items || []).map(function (q) { if (!q.status) q.status = "New"; return q; });
+      inquiries = (Array.isArray(res.body.items) ? res.body.items : []).filter(function (q) {
+        return q && typeof q === "object" && !Array.isArray(q);
+      }).map(function (q) {
+        if (["New", "Replied", "Done"].indexOf(q.status) < 0) q.status = "New";
+        return q;
+      });
       renderInquiries();
-    }).catch(function () { setStatus($("inq-status"), ""); });
+    }).catch(function (error) {
+      console.error("Could not load inquiries:", error);
+      setStatus($("inq-status"), "Could not load inquiries. Check the browser console for details.", "bad");
+    });
   }
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && !$("panel-inquiries").hidden) loadInquiries();
@@ -418,10 +426,12 @@
     box.innerHTML = "";
     var term = $("inq-search").value.trim().toLowerCase();
     var filter = $("inq-filter").value;
+    var unitFilter = $("inq-unit-filter").value;
     var items = inquiries.filter(function (q) {
       var matchesStatus = filter === "All" || (q.status || "New") === filter;
+      var matchesUnit = unitFilter === "All" || q.unit === unitFilter;
       var searchable = [q.name, q.email, q.phone, q.unit, q.message].join(" ").toLowerCase();
-      return matchesStatus && (!term || searchable.indexOf(term) >= 0);
+      return matchesStatus && matchesUnit && (!term || searchable.indexOf(term) >= 0);
     });
     if (!items.length) {
       box.appendChild(el("div", "empty", inquiries.length
@@ -508,6 +518,7 @@
   }
   $("inq-search").addEventListener("input", renderInquiries);
   $("inq-filter").addEventListener("change", loadInquiries);
+  $("inq-unit-filter").addEventListener("change", loadInquiries);
   $("export-csv").addEventListener("click", function () {
     function csv(value) {
       var text = String(value == null ? "" : value);
