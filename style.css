@@ -57,8 +57,8 @@ header { position: sticky; top: 0; z-index: 30; background: rgba(0,0,0,.96); bac
 section { padding: 70px 0; }
 .alt { background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .eyebrow { color: var(--pink); font-weight: 700; letter-spacing: .12em; font-size: .8rem; text-transform: uppercase; margin-bottom: 12px; }
-h1 { font-size: 3.1rem; line-height: 1.1; margin-bottom: 18px; }
-h2 { font-size: 2rem; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.1; margin-bottom: 18px; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); line-height: 1.2; }
 .lead { color: var(--muted); font-size: 1.1rem; max-width: 520px; margin-bottom: 26px; }
 .section-head { margin-bottom: 34px; }
 .section-head p { color: var(--muted); margin-top: 6px; }
@@ -112,7 +112,7 @@ h2 { font-size: 2rem; line-height: 1.2; }
   .unit-slider-controls { padding: 0 12px; }
   .unit-slider-arrow { width: 44px; height: 44px; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .unit-about-layout { display: flex; flex-direction: column; min-height: 0; }
   .unit-about-layout > .unit-photo-gallery { order: 0; height: auto; min-height: 0; }
   .unit-about-layout > .prose { order: 1; padding: 36px 20px 52px; }
@@ -123,7 +123,7 @@ h2 { font-size: 2rem; line-height: 1.2; }
 .ratio-32 { aspect-ratio: 3 / 2; }
 
 .hero { padding: 56px 0 70px; }
-.hero .grid-2 { grid-template-columns: 1fr 480px; gap: 56px; }
+.hero .grid-2 { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 56px); }
 .page-hero { padding: 54px 0 46px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .page-hero h1 { font-size: 2.6rem; margin-bottom: 10px; }
 .page-hero p { color: var(--muted); max-width: 620px; }
@@ -275,7 +275,7 @@ footer li a:hover { transform: translateX(4px); }
 .track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 8px 2px 14px; }
 .track::-webkit-scrollbar { display: none; }
 .track > .work { flex: 0 0 calc((100% - 44px) / 3); scroll-snap-align: start; }
-@media (max-width: 900px) { .track > .work { flex-basis: 78%; } }
+@media (max-width: 1024px) { .track > .work { flex-basis: 78%; } }
 
 @media (prefers-reduced-motion: reduce) {
   .unit-slider-track, .unit-slider-slide img, .unit-slider-arrow, .unit-slider-dot { transition: none !important; }
@@ -286,7 +286,7 @@ footer li a:hover { transform: translateX(4px); }
   * { animation: none !important; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .burger { display: block; }
   .menu { display: none; position: absolute; top: 66px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 20px 18px; }
   .menu.open { display: flex; }
@@ -321,7 +321,7 @@ header::after { content: ""; display: block; height: 3px; background: linear-gra
 .tile[class*="t-"] { border-top: 3px solid var(--acc); }
 .modal-info .points { margin: 0 0 22px; }
 .eyebrow { color: var(--yellow); }
-@media (max-width: 900px) { .logo img { height: 40px; } .hero .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1024px) { .logo img { height: 40px; } .hero .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
 
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { overflow-x: clip; }           
@@ -337,7 +337,7 @@ footer { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
   .work .thumb::after { display: none; }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .nav { height: 62px; }
   .menu { top: 62px; max-height: calc(100vh - 62px); max-height: calc(100dvh - 62px); overflow-y: auto; }
   .burger { width: 46px; height: 44px; }
@@ -383,7 +383,7 @@ footer { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
   .tile { padding: 20px; }
   .info-box { padding: 20px; }
 }
-@media (max-width: 900px) { .burger { margin-left: auto; } }
+@media (max-width: 1024px) { .burger { margin-left: auto; } }
 @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
 
 .project-viewer { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.86); }
