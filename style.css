@@ -52,6 +52,8 @@ header { position: sticky; top: 0; z-index: 30; background: rgba(0,0,0,.96); bac
 .btn:hover { background: var(--pink); border-color: var(--pink); }
 .btn.ghost { background: transparent; border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--blue); background: transparent; }
+.btn[data-inquire][data-unit="Request a quote"], .inq-form button[type="submit"], #m-buy { background: var(--yellow); border-color: var(--yellow); color: #111 !important; box-shadow: 0 8px 24px rgba(253,185,19,.18); }
+.btn[data-inquire][data-unit="Request a quote"]:hover, .inq-form button[type="submit"]:hover, #m-buy:hover { background: #ffda30; border-color: #ffda30; }
 .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
 section { padding: 70px 0; }
