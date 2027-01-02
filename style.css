@@ -409,19 +409,19 @@ footer { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
 .hero-background { object-fit: contain; object-position: center right; }
 .hero-shade {
   right: auto;
-  width: min(760px, 62vw);
-  background: linear-gradient(90deg, #000 0%, rgba(0,0,0,.98) 72%, rgba(0,0,0,.88) 88%, transparent 100%);
+  width: min(820px, 64vw);
+  background: linear-gradient(90deg, #000 0%, rgba(0,0,0,.98) 74%, rgba(0,0,0,.88) 89%, transparent 100%);
 }
-.hero-content { position: relative; z-index: 1; }
-.hero-copy { max-width: 590px; }
-.hero-copy h1 { max-width: 590px; font-size: clamp(2.65rem, 5vw, 4.35rem); line-height: 1.07; letter-spacing: -.035em; }
-.hero-copy .lead { max-width: 540px; color: rgba(255,255,255,.82); font-size: clamp(1rem, 1.35vw, 1.1rem); }
+.hero-content { position: relative; z-index: 1; max-width: 1240px; }
+.hero-copy { width: min(100%, 640px); margin-right: auto; }
+.hero-copy h1 { max-width: 640px; font-size: clamp(2.7rem, 4.2vw, 3.9rem); line-height: 1.08; letter-spacing: -.035em; }
+.hero-copy .lead { max-width: 580px; color: rgba(255,255,255,.82); font-size: clamp(1rem, 1.35vw, 1.1rem); }
 .hero-copy .btn.ghost { border-color: rgba(255,255,255,.42); background: rgba(0,0,0,.28); }
 .hero-copy .btn.ghost:hover { border-color: var(--blue); background: rgba(0,0,0,.48); }
 @media (max-width: 1024px) {
   .hero.hero-video { min-height: min(680px, calc(100svh - 65px)); padding: 86px 0 78px; }
-  .hero-copy { max-width: 570px; }
-  .hero-copy h1 { max-width: 560px; font-size: clamp(2.5rem, 7vw, 3.8rem); }
+  .hero-copy { width: min(100%, 570px); }
+  .hero-copy h1 { max-width: 560px; font-size: clamp(2.5rem, 7vw, 3.6rem); }
 }
 @media (max-width: 560px) {
   .hero.hero-video { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding: 52px 0 0; }
