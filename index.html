@@ -43,9 +43,13 @@
 
   <main>
 
-    <section class="hero">
-      <div class="container grid-2">
-        <div>
+    <section class="hero hero-video">
+      <video class="hero-background" autoplay muted loop playsinline preload="metadata" poster="images/booth-truck.jpg" aria-hidden="true" tabindex="-1">
+        <source src="media/creative-advertising-hero.mp4" type="video/mp4">
+      </video>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <div class="hero-copy">
           <p class="eyebrow">Exhibition Booths · Branded Displays</p>
           <h1>Custom Booth Design, <span class="grad">Fabrication &amp; Installation</span></h1>
           <p class="lead">We bring brand experiences to life with custom exhibition booths and retail displays. From 3D concept and fabrication to on-site installation, we help take your project from first sketch to finished build.</p>
@@ -53,16 +57,6 @@
             <a class="btn" href="contact.html" data-inquire data-unit="Request a quote">Send an Inquiry</a>
             <a class="btn ghost" href="portfolio.html">See Our Work</a>
           </div>
-        </div>
-        <div class="slider" id="hero-slider" role="group" aria-roledescription="carousel" aria-label="Featured work">
-          <div class="slides">
-            <figure class="slide"><img src="images/booth-truck.jpg" alt="Truck-shaped bread booth with LED outlines" width="1200" height="1200"><figcaption>Built and installed booths</figcaption></figure>
-            <figure class="slide"><img src="images/booth-pineapple.jpg" alt="Airport-themed pineapple booth, 3D design" width="1400" height="962" loading="lazy"><figcaption>3D booth concepts</figcaption></figure>
-            <figure class="slide"><img src="images/pineapple-counter.jpg" alt="Display counter with themed signage" width="1000" height="793" loading="lazy"><figcaption>Lighting, signage and displays</figcaption></figure>
-          </div>
-          <button class="s-btn prev" type="button" aria-label="Previous photo">&#8249;</button>
-          <button class="s-btn next" type="button" aria-label="Next photo">&#8250;</button>
-          <div class="dots" role="tablist" aria-label="Choose photo"></div>
         </div>
       </div>
     </section>
